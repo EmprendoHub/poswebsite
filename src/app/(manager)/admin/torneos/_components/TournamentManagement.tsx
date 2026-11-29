@@ -27,6 +27,7 @@ interface Tournament {
   currentParticipants: number;
   prizePool: number;
   status: "active" | "completed" | "upcoming";
+  winnerId?: string;
 }
 
 interface FormData {
@@ -35,7 +36,7 @@ interface FormData {
   ticketCost: string;
   startDate: string;
   endDate: string;
-  maxParticipants: string;
+  maxParticipants?: string;
 }
 
 const TournamentManagement = () => {
@@ -138,7 +139,7 @@ const TournamentManagement = () => {
           ticketCost: ticketCost,
           startDate: startDate.toISOString(),
           endDate: endDate.toISOString(),
-          maxParticipants: parseInt(formData.maxParticipants) || 100,
+          maxParticipants: parseInt(formData.maxParticipants || "100") || 100,
         }),
       });
 
@@ -175,7 +176,7 @@ const TournamentManagement = () => {
       ticketCost: tournament.ticketCost.toString(),
       startDate: new Date(tournament.startDate).toISOString().split("T")[0],
       endDate: new Date(tournament.endDate).toISOString().split("T")[0],
-      maxParticipants: tournament.maxParticipants.toString(),
+      maxParticipants: tournament.maxParticipants?.toString() || "",
     });
     setShowModal(true);
   };
@@ -316,13 +317,33 @@ const TournamentManagement = () => {
               <div className="flex gap-2">
                 <button
                   onClick={() => handleEdit(tournament)}
-                  className="rounded-lg bg-blue-500/20 p-2 text-blue-400 transition hover:bg-blue-500/30"
+                  disabled={!!tournament.winnerId}
+                  className={`rounded-lg p-2 transition ${
+                    tournament.winnerId
+                      ? "cursor-not-allowed bg-gray-500/20 text-gray-500"
+                      : "bg-blue-500/20 text-blue-400 hover:bg-blue-500/30"
+                  }`}
+                  title={
+                    tournament.winnerId
+                      ? "No se puede editar un torneo con ganador asignado"
+                      : "Editar torneo"
+                  }
                 >
                   <MdEdit size={20} />
                 </button>
                 <button
                   onClick={() => handleDelete(tournament._id)}
-                  className="rounded-lg bg-red-500/20 p-2 text-red-400 transition hover:bg-red-500/30"
+                  disabled={!!tournament.winnerId}
+                  className={`rounded-lg p-2 transition ${
+                    tournament.winnerId
+                      ? "cursor-not-allowed bg-gray-500/20 text-gray-500"
+                      : "bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                  }`}
+                  title={
+                    tournament.winnerId
+                      ? "No se puede eliminar un torneo con ganador asignado"
+                      : "Eliminar torneo"
+                  }
                 >
                   <MdDelete size={20} />
                 </button>

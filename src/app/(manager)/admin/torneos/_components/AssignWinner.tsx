@@ -16,7 +16,14 @@ import {
 interface Participant {
   _id: string;
   participantName: string;
+  email?: string;
   status: string;
+  isWinner?: boolean;
+  userId?: {
+    email: string;
+    name: string;
+    _id: string;
+  };
   user?: {
     email: string;
     name: string;
@@ -27,6 +34,8 @@ interface Tournament {
   _id: string;
   tournamentName: string;
   status: string;
+  totalPool?: number;
+  winnerId?: string;
 }
 
 interface Badge {
@@ -81,9 +90,8 @@ const AssignWinner = ({ tournamentId }: { tournamentId: string }) => {
         if (participantsRes.ok) {
           const participantsData = await participantsRes.json();
           setParticipants(
-            participantsData.participants?.filter(
-              (p: any) => p.status === "active",
-            ) || [],
+            participantsData.data?.filter((p: any) => p.status === "active") ||
+              [],
           );
         } else {
           setParticipants([]);
@@ -137,6 +145,27 @@ const AssignWinner = ({ tournamentId }: { tournamentId: string }) => {
       setCreditAmount("");
       setSelectedBadges([]);
       setSelectedParticipant(null);
+
+      // Refresh participants list to show winner highlighting
+      const participantsRes = await fetch(
+        `/api/supervisor/tournaments/${tournamentId}/participants`,
+      );
+      if (participantsRes.ok) {
+        const participantsData = await participantsRes.json();
+        setParticipants(
+          participantsData.data?.filter((p: any) => p.status === "active") ||
+            [],
+        );
+      }
+
+      // Refresh tournament to update winnerId
+      const tournamentRes = await fetch(
+        `/api/supervisor/tournaments/${tournamentId}`,
+      );
+      if (tournamentRes.ok) {
+        const tournamentData = await tournamentRes.json();
+        setTournament(tournamentData.tournament);
+      }
 
       setTimeout(() => window.location.reload(), 1500);
     } catch (err) {
@@ -214,7 +243,11 @@ const AssignWinner = ({ tournamentId }: { tournamentId: string }) => {
               key={participant._id}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="rounded-lg border border-white/10 bg-zinc-900 p-4"
+              className={`rounded-lg border p-4 transition ${
+                participant.isWinner
+                  ? "border-yellow-500/60 bg-yellow-500/10"
+                  : "border-white/10 bg-zinc-900"
+              }`}
             >
               <div className="flex items-center justify-between gap-4">
                 <div className="flex-1">
@@ -222,16 +255,30 @@ const AssignWinner = ({ tournamentId }: { tournamentId: string }) => {
                     {participant.participantName}
                   </h3>
                   <p className="text-sm text-zinc-400">
-                    {participant.user?.email || "No email"}
+                    {participant.email ||
+                      participant.userId?.email ||
+                      participant.user?.email ||
+                      "No email"}
                   </p>
                 </div>
 
                 <button
                   onClick={() => {
                     setSelectedParticipant(participant);
+                    setCreditAmount(tournament?.totalPool?.toString() || "");
                     setShowModal(true);
                   }}
-                  className="flex items-center gap-2 rounded-lg bg-yellow-500/20 px-4 py-2 font-semibold text-yellow-400 transition hover:bg-yellow-500/30"
+                  disabled={!!tournament?.winnerId}
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2 font-semibold transition ${
+                    tournament?.winnerId
+                      ? "cursor-not-allowed bg-gray-500/20 text-gray-500"
+                      : "bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30"
+                  }`}
+                  title={
+                    tournament?.winnerId
+                      ? "Este torneo ya tiene un ganador asignado"
+                      : "Asignar como ganador"
+                  }
                 >
                   <MdEmojiEvents size={18} /> Assign Winner
                 </button>

@@ -3,12 +3,12 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { options } from "@/app/api/auth/[...nextauth]/options";
 import dbConnect from "@/lib/db";
-import TournamentParticipant from "@/backend/models/TournamentParticipant";
+import Tournament from "@/backend/models/Tournament";
 import User from "@/backend/models/User";
 
 /**
  * GET /api/supervisor/leaderboard
- * Get tournament points leaderboard (supervisor only)
+ * Get tournament winners leaderboard (supervisor only)
  */
 export async function GET(req: Request) {
   try {
@@ -32,57 +32,50 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "20");
-    const tournamentId = searchParams.get("tournamentId");
 
     const skip = (page - 1) * limit;
 
-    // Build query
-    const query: any = { status: "active" };
-    if (tournamentId) query.tournamentId = tournamentId;
-
-    // Get leaderboard with user info
-    const leaderboard = await TournamentParticipant.aggregate([
-      { $match: query },
+    // Get all tournaments with winners and aggregate by winner
+    const leaderboard = await Tournament.aggregate([
+      {
+        $match: {
+          winnerId: { $exists: true, $ne: null },
+        },
+      },
       {
         $lookup: {
           from: "users",
-          localField: "userId",
+          localField: "winnerId",
           foreignField: "_id",
-          as: "user",
+          as: "winnerUser",
         },
       },
       {
-        $unwind: "$user",
-      },
-      {
-        $lookup: {
-          from: "tournaments",
-          localField: "tournamentId",
-          foreignField: "_id",
-          as: "tournament",
+        $unwind: {
+          path: "$winnerUser",
+          preserveNullAndEmptyArrays: true,
         },
       },
       {
-        $unwind: "$tournament",
-      },
-      {
-        $project: {
-          _id: 1,
-          participantId: 1,
-          userId: 1,
-          "user.name": 1,
-          "user.email": 1,
-          tournamentId: 1,
-          "tournament.tournamentName": 1,
-          "tournament.startDate": 1,
-          "tournament.endDate": 1,
-          points: 1,
-          status: 1,
-          isWinner: { $eq: ["$userId", "$tournament.winnerId"] },
+        $group: {
+          _id: "$winnerId",
+          winnerName: { $first: "$winnerName" },
+          winnerEmail: { $first: "$winnerEmail" },
+          userName: { $first: "$winnerUser.name" },
+          userEmail: { $first: "$winnerUser.email" },
+          totalCredits: { $sum: "$winnerCredit" },
+          tournamentWins: { $sum: 1 },
+          tournaments: {
+            $push: {
+              name: "$tournamentName",
+              credit: "$winnerCredit",
+              date: "$startDate",
+            },
+          },
         },
       },
       {
-        $sort: { points: -1, "tournament.startDate": -1 },
+        $sort: { totalCredits: -1 },
       },
       {
         $facet: {
@@ -92,12 +85,23 @@ export async function GET(req: Request) {
       },
     ]);
 
-    const data = leaderboard[0]?.data || [];
+    const data = (leaderboard[0]?.data || []).map(
+      (winner: any, index: number) => ({
+        position: skip + index + 1,
+        customerName: winner.userName || winner.winnerName || "Unknown",
+        email: winner.userEmail || winner.winnerEmail || "No email",
+        creditsEarned: winner.totalCredits || 0,
+        tournamentWins: winner.tournamentWins || 0,
+        badgesEarned: 0, // Can be expanded if badge system is used
+        tournaments: winner.tournaments || [],
+      }),
+    );
+
     const total = leaderboard[0]?.total[0]?.count || 0;
 
     return NextResponse.json({
       success: true,
-      data,
+      leaderboard: data,
       pagination: {
         page,
         limit,

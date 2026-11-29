@@ -36,11 +36,11 @@ export async function POST(
     }
 
     const body = await req.json();
-    const { winnerId, badgeIds } = body;
+    const { participantId, creditAmount: requestCreditAmount, badgeIds } = body;
 
-    if (!winnerId) {
+    if (!participantId) {
       return NextResponse.json(
-        { error: "ID del ganador requerido" },
+        { error: "ID del participante requerido" },
         { status: 400 },
       );
     }
@@ -65,29 +65,39 @@ export async function POST(
     }
 
     // Verify winner is a participant
-    const winner = await TournamentParticipant.findOne({
-      tournamentId,
-      userId: winnerId,
-    });
+    const winner = await TournamentParticipant.findById(participantId);
 
-    if (!winner) {
+    if (!winner || winner.tournamentId.toString() !== tournamentId) {
       return NextResponse.json(
         { error: "El ganador debe ser un participante del torneo" },
         { status: 400 },
       );
     }
 
-    // Get winner user info
-    const winnerUser = await User.findById(winnerId);
-    if (!winnerUser) {
-      return NextResponse.json(
-        { error: "Usuario ganador no encontrado" },
-        { status: 404 },
-      );
+    // Get winner user info - try by userId if exists, otherwise use participant email
+    let winnerUser = null;
+    if (winner.userId) {
+      winnerUser = await User.findById(winner.userId);
     }
 
-    // Calculate credit amount (100% of total pool)
-    const creditAmount = tournament.totalPool;
+    if (!winnerUser && winner.email) {
+      // If no userId, look up by email or create reference from participant
+      winnerUser = await User.findOne({ email: winner.email });
+    }
+
+    // If still no user, we can proceed with participant info
+    if (!winnerUser) {
+      // Use participant details instead
+      winnerUser = {
+        name: winner.participantName || winner.name || "Participant",
+        email: winner.email,
+      } as any;
+    }
+
+    const winnerId = winner.userId || winner._id;
+
+    // Calculate credit amount (use provided amount or default to tournament pool)
+    const creditAmount = requestCreditAmount || tournament.totalPool || 0;
 
     // Update tournament with winner
     tournament.winnerId = winnerId;
@@ -149,9 +159,12 @@ export async function POST(
       });
     }
 
-    // Update participant status to winner
+    // Update participant status to winner with points
+    const pointsEarned = requestCreditAmount || tournament.totalPool || 0;
     await TournamentParticipant.findByIdAndUpdate(winner._id, {
       status: "active",
+      isWinner: true,
+      points: pointsEarned,
     });
 
     // Prepare badge names for email if any

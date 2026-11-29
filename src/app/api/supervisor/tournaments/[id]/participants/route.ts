@@ -51,10 +51,12 @@ export async function GET(
       .sort({ registrationDate: -1 })
       .lean();
 
-    // Add winner badge if applicable
+    // Return participants with their isWinner field
     const participantsWithWinner = participants.map((p: any) => ({
       ...p,
-      isWinner: tournament.winnerId?.toString() === p.userId?._id?.toString(),
+      isWinner:
+        p.isWinner ||
+        tournament.winnerId?.toString() === p.userId?._id?.toString(),
     }));
 
     return NextResponse.json({

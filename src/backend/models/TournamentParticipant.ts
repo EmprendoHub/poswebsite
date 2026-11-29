@@ -9,6 +9,7 @@ interface TournamentParticipantDocument extends Document {
   name?: string;
   status: "registered" | "active" | "withdrawn" | "disqualified";
   points: number;
+  isWinner?: boolean;
   registrationDate: Date;
   confirmationEmailSent: boolean;
   confirmationEmailSentAt?: Date;
@@ -55,6 +56,11 @@ const TournamentParticipantSchema = new Schema<TournamentParticipantDocument>(
     points: {
       type: Number,
       default: 0,
+    },
+    isWinner: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
     registrationDate: {
       type: Date,

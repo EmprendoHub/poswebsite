@@ -11,6 +11,7 @@ import {
   MdPersonAdd,
   MdSearch,
   MdClose,
+  MdEmojiEvents,
 } from "react-icons/md";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,12 @@ interface Participant {
   email?: string;
   status: "active" | "inactive" | "registered" | "withdrawn" | "disqualified";
   registrationDate: string;
+  isWinner?: boolean;
+  userId?: {
+    email: string;
+    name: string;
+    _id: string;
+  };
   user?: {
     email: string;
     name: string;
@@ -41,6 +48,7 @@ interface Tournament {
   tournamentName: string;
   status: string;
   ticketCost?: number;
+  winnerId?: string;
 }
 
 const TournamentParticipants = ({ tournamentId }: { tournamentId: string }) => {
@@ -174,6 +182,42 @@ const TournamentParticipants = ({ tournamentId }: { tournamentId: string }) => {
       setError(err.message || "Error updating participant");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSelectWinner = async (participantId: string) => {
+    try {
+      setError("");
+      setSuccess("");
+
+      const response = await fetch(
+        `/api/supervisor/tournaments/${tournamentId}/participants`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            participantId,
+            isWinner: true,
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to select winner");
+      }
+
+      setSuccess(
+        data.message || "Participante seleccionado como ganador exitosamente",
+      );
+      setParticipants((prev) =>
+        prev.map((p) =>
+          p._id === participantId ? { ...p, isWinner: true } : p,
+        ),
+      );
+    } catch (err: any) {
+      setError(err.message || "Error al seleccionar ganador");
     }
   };
 
@@ -363,11 +407,11 @@ const TournamentParticipants = ({ tournamentId }: { tournamentId: string }) => {
       </div>
 
       {/* Empty State */}
-      {participants.length === 0 && (
+      {filteredParticipants.length === 0 && (
         <div className="rounded-lg border border-dashed border-zinc-600 p-12 text-center">
           <MdGroups size={48} className="mx-auto mb-4 text-zinc-500" />
           <h3 className="text-lg font-semibold text-zinc-400 mb-2">
-            No existen participantes registrados
+            No existen participantes
           </h3>
           <p className="text-sm text-zinc-500">
             Los participantes aparecerán aquí cuando se registren en los torneos
@@ -393,7 +437,10 @@ const TournamentParticipants = ({ tournamentId }: { tournamentId: string }) => {
                       "Sin nombre"}
                   </h3>
                   <p className="text-sm text-zinc-400">
-                    {participant.email || participant.user?.email || "No email"}
+                    {participant.email ||
+                      participant.userId?.email ||
+                      participant.user?.email ||
+                      "No email"}
                   </p>
                   <p className="text-xs text-zinc-500 mt-1">
                     Registrado:{" "}
@@ -423,11 +470,19 @@ const TournamentParticipants = ({ tournamentId }: { tournamentId: string }) => {
                         participant.status === "active" ? "inactive" : "active",
                       )
                     }
+                    disabled={!!tournament?.winnerId}
                     className={`rounded-lg p-2 transition ${
-                      participant.status === "active"
-                        ? "bg-red-500/20 text-red-400 hover:bg-red-500/30"
-                        : "bg-green-500/20 text-green-400 hover:bg-green-500/30"
+                      tournament?.winnerId
+                        ? "cursor-not-allowed bg-gray-500/20 text-gray-500"
+                        : participant.status === "active"
+                          ? "bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                          : "bg-green-500/20 text-green-400 hover:bg-green-500/30"
                     }`}
+                    title={
+                      tournament?.winnerId
+                        ? "No se puede eliminar participantes de un torneo con ganador"
+                        : "Cambiar estado del participante"
+                    }
                   >
                     {participant.status === "active" ? (
                       <MdCancel size={20} />
@@ -445,7 +500,9 @@ const TournamentParticipants = ({ tournamentId }: { tournamentId: string }) => {
       {filteredParticipants.length === 0 && participants.length > 0 && (
         <div className="rounded-lg border border-white/10 bg-zinc-900 p-12 text-center">
           <MdPersonAdd size={48} className="mx-auto mb-3 text-zinc-500" />
-          <p className="text-zinc-400">No se encontraron participantes</p>
+          <p className="text-zinc-400">
+            No se encontraron participantes con ese nombre
+          </p>
         </div>
       )}
 
