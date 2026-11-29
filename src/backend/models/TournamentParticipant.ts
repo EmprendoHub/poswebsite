@@ -28,6 +28,7 @@ const TournamentParticipantSchema = new Schema<TournamentParticipantDocument>(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       index: true,
+      sparse: true,
     },
     customerId: {
       type: mongoose.Schema.Types.ObjectId,

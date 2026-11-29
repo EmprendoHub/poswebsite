@@ -33,6 +33,25 @@ export async function POST(
 
     await dbConnect();
 
+    // Drop conflicting index if it exists (from previous schema versions)
+    try {
+      const collection =
+        mongoose.connection.collection("tournamentparticipants");
+      const indexes = await collection.getIndexes();
+      if (indexes["tournamentId_1_userId_1"]) {
+        await collection.dropIndex("tournamentId_1_userId_1");
+        console.log(
+          "[ADD-PARTICIPANT] Dropped conflicting tournamentId_1_userId_1 index",
+        );
+      }
+    } catch (indexError) {
+      console.warn(
+        "[ADD-PARTICIPANT] Warning handling index cleanup:",
+        indexError,
+      );
+      // Safe to continue if index cleanup fails
+    }
+
     // Clear Mongoose model cache to ensure schema is fresh
     if ((global as any).mongoose?.models?.TournamentParticipant) {
       delete (global as any).mongoose.models.TournamentParticipant;
@@ -347,6 +366,14 @@ export async function POST(
     });
 
     // Create cash register movement if organizador has an assigned store and ticketCost is provided
+    console.log("[ADD-PARTICIPANT] Cash register check:", {
+      hasAssignedStore: !!user.assignedStore,
+      assignedStore: user.assignedStore,
+      hasTicketCost: !!ticketCost,
+      ticketCost,
+      payMethod,
+    });
+
     if (user.assignedStore && ticketCost) {
       console.log("[ADD-PARTICIPANT] Creating cash register movement:", {
         store: user.assignedStore,
@@ -372,6 +399,9 @@ export async function POST(
             openedAt: new Date(),
             status: "open",
             openingBalance: 0,
+            totalCash: 0,
+            totalCard: 0,
+            totalAmount: 0,
           });
           await session.save();
           sessionWasCreated = true;
@@ -669,14 +699,35 @@ export async function DELETE(req: Request) {
     // Find and cancel associated order
     let cancelledOrder = null;
     try {
-      const order = await Order.findOne({
+      // First try to find by customer and email (most reliable)
+      let order = await Order.findOne({
         customer: participant.customerId,
         email: participant.email,
         orderStatus: { $ne: "Cancelado" },
-        comment: {
-          $regex: `torneo-${participant.tournamentId}`,
-          $options: "i",
-        },
+      });
+
+      // If not found, try searching by customer only
+      if (!order) {
+        order = await Order.findOne({
+          customer: participant.customerId,
+          orderStatus: { $ne: "Cancelado" },
+        });
+      }
+
+      // If still not found, try by email only
+      if (!order) {
+        order = await Order.findOne({
+          email: participant.email,
+          orderStatus: { $ne: "Cancelado" },
+        });
+      }
+
+      console.log("[DELETE-PARTICIPANT] Order search result:", {
+        found: !!order,
+        orderId: order?._id,
+        orderIdNum: order?.orderId,
+        customerMatch: order?.customer?.toString() === participant.customerId?.toString(),
+        emailMatch: order?.email === participant.email,
       });
 
       if (order) {
@@ -687,6 +738,14 @@ export async function DELETE(req: Request) {
           orderId: order._id,
           orderId_num: order.orderId,
         });
+      } else {
+        console.warn(
+          "[DELETE-PARTICIPANT] No order found for participant:",
+          {
+            customerId: participant.customerId,
+            email: participant.email,
+          },
+        );
       }
     } catch (orderError) {
       console.error("[DELETE-PARTICIPANT] Error cancelling order:", orderError);
