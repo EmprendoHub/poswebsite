@@ -35,8 +35,9 @@ export async function POST(
 
     // Drop conflicting index if it exists (from previous schema versions)
     try {
-      const collection =
-        mongoose.connection.collection("tournamentparticipants");
+      const collection = mongoose.connection.collection(
+        "tournamentparticipants",
+      );
       const indexes = await collection.getIndexes();
       if (indexes["tournamentId_1_userId_1"]) {
         await collection.dropIndex("tournamentId_1_userId_1");
@@ -726,7 +727,8 @@ export async function DELETE(req: Request) {
         found: !!order,
         orderId: order?._id,
         orderIdNum: order?.orderId,
-        customerMatch: order?.customer?.toString() === participant.customerId?.toString(),
+        customerMatch:
+          order?.customer?.toString() === participant.customerId?.toString(),
         emailMatch: order?.email === participant.email,
       });
 
@@ -739,13 +741,10 @@ export async function DELETE(req: Request) {
           orderId_num: order.orderId,
         });
       } else {
-        console.warn(
-          "[DELETE-PARTICIPANT] No order found for participant:",
-          {
-            customerId: participant.customerId,
-            email: participant.email,
-          },
-        );
+        console.warn("[DELETE-PARTICIPANT] No order found for participant:", {
+          customerId: participant.customerId,
+          email: participant.email,
+        });
       }
     } catch (orderError) {
       console.error("[DELETE-PARTICIPANT] Error cancelling order:", orderError);
