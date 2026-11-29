@@ -264,6 +264,8 @@ export async function POST(
       ticketCost: tournament.ticketCost,
     });
 
+    let newOrder: any = null;
+    let cashRegisterMessage = "";
     try {
       // Get store slug if available
       let storeSlug = "pos";
@@ -278,7 +280,7 @@ export async function POST(
       const now = new Date();
       const localDate = new Date(now.getTime() - 6 * 60 * 60 * 1000);
 
-      const newOrder = new Order({
+      newOrder = new Order({
         customer: customer._id,
         customerName: participantName,
         email,
@@ -351,14 +353,18 @@ export async function POST(
         ticketCost,
       });
       try {
-        // Find or create an open cash register session
+        // Find open cash register session
         let session = await CashRegisterSession.findOne({
           store: user.assignedStore,
           status: "open",
         });
 
+        let sessionWasCreated = false;
+
         if (!session) {
-          console.log("[ADD-PARTICIPANT] Creating new cash register session");
+          console.log(
+            "[ADD-PARTICIPANT] No open session found, creating new cash register session",
+          );
           session = new CashRegisterSession({
             store: user.assignedStore,
             openedBy: user._id,
@@ -368,8 +374,11 @@ export async function POST(
             openingBalance: 0,
           });
           await session.save();
+          sessionWasCreated = true;
+          cashRegisterMessage =
+            "Se tuvo que abrir una nueva sesión de caja porque no había sesión abierta para este día.";
           console.log(
-            "[ADD-PARTICIPANT] Cash register session created:",
+            "[ADD-PARTICIPANT] New cash register session created:",
             session._id,
           );
         } else {
@@ -395,7 +404,7 @@ export async function POST(
           cardAmount = ticketCost / 2;
         }
 
-        const movement = new CashRegisterMovement({
+        const movementData: any = {
           session: session._id,
           store: user.assignedStore,
           type: "sale",
@@ -406,16 +415,41 @@ export async function POST(
           createdBy: user._id,
           createdByName: user.name || "Sistema",
           notes: `Venta de entrada para torneo: ${tournament.tournamentName} (${payMethod})`,
-        });
+        };
+
+        // Only add order and orderId if the order was successfully created
+        if (newOrder) {
+          movementData.order = newOrder._id;
+          movementData.orderId = newOrder.orderId;
+        }
+
+        const movement = new CashRegisterMovement(movementData);
 
         await movement.save();
-        console.log("[ADD-PARTICIPANT] Cash register movement created:", {
-          movementId: movement._id,
-          payMethod,
-          cashAmount,
-          cardAmount,
-          totalAmount: ticketCost,
-        });
+
+        // Update session totals
+        session.totalCash = (session.totalCash || 0) + cashAmount;
+        session.totalCard = (session.totalCard || 0) + cardAmount;
+        session.totalAmount = (session.totalAmount || 0) + ticketCost;
+        session.markModified("totalCash");
+        session.markModified("totalCard");
+        session.markModified("totalAmount");
+        await session.save();
+
+        console.log(
+          "[ADD-PARTICIPANT] Cash register movement created and session totals updated:",
+          {
+            movementId: movement._id,
+            payMethod,
+            cashAmount,
+            cardAmount,
+            totalAmount: ticketCost,
+            sessionTotalCash: session.totalCash,
+            sessionTotalCard: session.totalCard,
+            sessionTotalAmount: session.totalAmount,
+            orderId: newOrder?.orderId || "N/A",
+          },
+        );
       } catch (cashError) {
         console.warn(
           "[ADD-PARTICIPANT] Warning: Failed to create cash register movement:",
@@ -486,21 +520,25 @@ export async function POST(
       notificationMessage = `Participante agregado exitosamente usando la cuenta existente de ${customer.name || participantName}.`;
     }
 
-    return NextResponse.json(
-      {
-        success: true,
-        message: notificationMessage,
-        participant: {
-          _id: newParticipant._id,
-          participantName: newParticipant.participantName,
-          email: newParticipant.email,
-          status: newParticipant.status,
-          customerId: customer._id,
-        },
-        customerStatus: customerWasCreated ? "created" : "existing",
+    const responseObj: any = {
+      success: true,
+      message: notificationMessage,
+      participant: {
+        _id: newParticipant._id,
+        participantName: newParticipant.participantName,
+        email: newParticipant.email,
+        status: newParticipant.status,
+        customerId: customer._id,
       },
-      { status: 201 },
-    );
+      customerStatus: customerWasCreated ? "created" : "existing",
+    };
+
+    // Add cash register warning message if a new session was created
+    if (cashRegisterMessage) {
+      responseObj.cashRegisterWarning = cashRegisterMessage;
+    }
+
+    return NextResponse.json(responseObj, { status: 201 });
   } catch (error) {
     console.error("[ADD-PARTICIPANT] CRITICAL ERROR:", {
       message: error instanceof Error ? error.message : String(error),
@@ -573,6 +611,226 @@ export async function GET(req: Request) {
     console.error("Error searching customers:", error);
     return NextResponse.json(
       { error: "Error al buscar clientes" },
+      { status: 500 },
+    );
+  }
+}
+
+/**
+ * DELETE /api/supervisor/tournaments/:id/add-participant?participantId=...
+ * Remove a participant from tournament (organizador only)
+ * Cancels associated order and cash register movement
+ * Updates tournament and session totals
+ */
+export async function DELETE(req: Request) {
+  try {
+    const session = await getServerSession(options);
+    if (!session?.user?._id) {
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    }
+
+    await dbConnect();
+
+    // Check organizador role
+    const user = await User.findById(session.user._id);
+    if (user?.role !== "organizador") {
+      return NextResponse.json(
+        { error: "Se requiere rol de organizador" },
+        { status: 403 },
+      );
+    }
+
+    // Get participant ID from query params
+    const url = new URL(req.url);
+    const participantId = url.searchParams.get("participantId");
+
+    if (!participantId) {
+      return NextResponse.json(
+        { error: "ID del participante es requerido" },
+        { status: 400 },
+      );
+    }
+
+    // Find participant
+    const participant = await TournamentParticipant.findById(participantId);
+    if (!participant) {
+      return NextResponse.json(
+        { error: "Participante no encontrado" },
+        { status: 404 },
+      );
+    }
+
+    console.log("[DELETE-PARTICIPANT] Removing participant:", {
+      participantId,
+      participantName: participant.participantName,
+      email: participant.email,
+    });
+
+    // Find and cancel associated order
+    let cancelledOrder = null;
+    try {
+      const order = await Order.findOne({
+        customer: participant.customerId,
+        email: participant.email,
+        orderStatus: { $ne: "Cancelado" },
+        comment: {
+          $regex: `torneo-${participant.tournamentId}`,
+          $options: "i",
+        },
+      });
+
+      if (order) {
+        order.orderStatus = "Cancelado";
+        await order.save();
+        cancelledOrder = order;
+        console.log("[DELETE-PARTICIPANT] Order cancelled:", {
+          orderId: order._id,
+          orderId_num: order.orderId,
+        });
+      }
+    } catch (orderError) {
+      console.error("[DELETE-PARTICIPANT] Error cancelling order:", orderError);
+      // Continue with movement cancellation even if order cancel fails
+    }
+
+    // Find and cancel associated cash register movement
+    let cancelledMovement = null;
+    let movementCashAmount = 0;
+    let movementCardAmount = 0;
+    try {
+      const movement = await CashRegisterMovement.findOne({
+        store: user.assignedStore,
+        type: "sale",
+        $or: [
+          { order: cancelledOrder?._id },
+          {
+            notes: {
+              $regex: `torneo: .* \\(`,
+              $options: "i",
+            },
+          },
+        ],
+      });
+
+      if (movement) {
+        // Store amounts before marking as cancelled
+        movementCashAmount = movement.cashAmount || 0;
+        movementCardAmount = movement.cardAmount || 0;
+
+        // Create a reversal movement with type "manual_out" to represent the refund
+        movement.type = "manual_out";
+        movement.notes = `REEMBOLSO: ${movement.notes}`;
+        await movement.save();
+        cancelledMovement = movement;
+        console.log(
+          "[DELETE-PARTICIPANT] Movement marked as refund (manual_out):",
+          {
+            movementId: movement._id,
+            cashAmount: movementCashAmount,
+            cardAmount: movementCardAmount,
+          },
+        );
+
+        // Update cash register session totals
+        if (movement.session) {
+          const cashSession = await CashRegisterSession.findById(
+            movement.session,
+          );
+          if (cashSession) {
+            cashSession.totalCash = Math.max(
+              0,
+              (cashSession.totalCash || 0) - movementCashAmount,
+            );
+            cashSession.totalCard = Math.max(
+              0,
+              (cashSession.totalCard || 0) - movementCardAmount,
+            );
+            cashSession.totalAmount = Math.max(
+              0,
+              (cashSession.totalAmount || 0) -
+                (movementCashAmount + movementCardAmount),
+            );
+            await cashSession.save();
+            console.log(
+              "[DELETE-PARTICIPANT] Session totals updated after cancellation:",
+              {
+                sessionId: cashSession._id,
+                totalCash: cashSession.totalCash,
+                totalCard: cashSession.totalCard,
+                totalAmount: cashSession.totalAmount,
+              },
+            );
+          }
+        }
+      }
+    } catch (movementError) {
+      console.error(
+        "[DELETE-PARTICIPANT] Error handling cash register movement:",
+        movementError,
+      );
+      // Continue with participant deletion even if movement cancellation fails
+    }
+
+    // Update tournament totals
+    try {
+      const tournament = await Tournament.findById(participant.tournamentId);
+      if (tournament) {
+        tournament.totalParticipants = Math.max(
+          0,
+          (tournament.totalParticipants || 1) - 1,
+        );
+        if (tournament.ticketCost) {
+          tournament.totalPool =
+            tournament.totalParticipants * tournament.ticketCost;
+        }
+        await tournament.save();
+        console.log("[DELETE-PARTICIPANT] Tournament updated:", {
+          tournamentId: tournament._id,
+          totalParticipants: tournament.totalParticipants,
+          totalPool: tournament.totalPool,
+        });
+      }
+    } catch (tournamentError) {
+      console.error(
+        "[DELETE-PARTICIPANT] Error updating tournament:",
+        tournamentError,
+      );
+      // Continue with participant deletion even if tournament update fails
+    }
+
+    // Delete the participant
+    await TournamentParticipant.findByIdAndDelete(participantId);
+    console.log("[DELETE-PARTICIPANT] SUCCESS: Participant deleted:", {
+      participantId,
+      participantName: participant.participantName,
+      orderCancelled: !!cancelledOrder,
+      movementCancelled: !!cancelledMovement,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Participante eliminado exitosamente",
+        details: {
+          participantId,
+          participantName: participant.participantName,
+          email: participant.email,
+          orderCancelled: !!cancelledOrder,
+          orderIdNum: cancelledOrder?.orderId || null,
+          movementCancelled: !!cancelledMovement,
+          amountRefunded: (movementCashAmount || 0) + (movementCardAmount || 0),
+        },
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("[DELETE-PARTICIPANT] CRITICAL ERROR:", {
+      message: error instanceof Error ? error.message : String(error),
+      error,
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+    return NextResponse.json(
+      { error: "Error al eliminar participante" },
       { status: 500 },
     );
   }

@@ -115,28 +115,65 @@ const TournamentParticipants = ({ tournamentId }: { tournamentId: string }) => {
     newStatus: string,
   ) => {
     try {
-      const response = await fetch(
-        `/api/supervisor/tournaments/${tournamentId}/participants`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            participantId,
-            status: newStatus,
-          }),
-        },
-      );
+      setIsSubmitting(true);
+      setError("");
+      setSuccess("");
 
-      if (!response.ok) throw new Error("Failed to update status");
+      // If deactivating (changing to inactive), delete the participant and cleanup all related data
+      if (newStatus === "inactive") {
+        const response = await fetch(
+          `/api/supervisor/tournaments/${tournamentId}/add-participant?participantId=${participantId}`,
+          {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+          },
+        );
 
-      setSuccess("Participant status updated!");
-      setParticipants((prev) =>
-        prev.map((p) =>
-          p._id === participantId ? { ...p, status: newStatus as any } : p,
-        ),
-      );
-    } catch (err) {
-      setError("Error updating participant");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Failed to deactivate participant");
+        }
+
+        // Refresh participants list
+        const participantsRes = await fetch(
+          `/api/supervisor/tournaments/${tournamentId}/participants`,
+        );
+        if (participantsRes.ok) {
+          const participantsData = await participantsRes.json();
+          setParticipants(participantsData.data || []);
+        }
+
+        setSuccess(
+          `${data.details.participantName} ha sido deactivado. ${data.details.orderCancelled ? "Orden cancelada. " : ""}${data.details.movementCancelled ? "Movimiento de caja cancelado y totales actualizados. " : ""}`,
+        );
+      } else {
+        // For other status changes, use the standard status update endpoint
+        const response = await fetch(
+          `/api/supervisor/tournaments/${tournamentId}/participants`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              participantId,
+              status: newStatus,
+            }),
+          },
+        );
+
+        if (!response.ok) throw new Error("Failed to update status");
+
+        setSuccess("Participant status updated!");
+        setParticipants((prev) =>
+          prev.map((p) =>
+            p._id === participantId ? { ...p, status: newStatus as any } : p,
+          ),
+        );
+      }
+    } catch (err: any) {
+      setError(err.message || "Error updating participant");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
