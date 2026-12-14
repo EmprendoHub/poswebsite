@@ -218,24 +218,29 @@ function CajaTicket({
             <span>Cantidad:</span>
             <span>{cut.totals.cancelledOrdersCount ?? 0}</span>
           </div>
-        
+
           {cut.totals.cancelledOrders?.map((o, i) => (
             <div key={i} className="flex justify-between text-xs">
               <span>
-                #{o.orderId} {o.cancelledBy ? `- ${o.cancelledBy.substring(0,10)}` : ""}
+                #{o.orderId}{" "}
+                {o.cancelledBy ? `- ${o.cancelledBy.substring(0, 10)}` : ""}
               </span>
               <span>{fmt(o.amount)}</span>
             </div>
           ))}
-            <div className="flex justify-between text-xs">
+          <div className="flex justify-between text-xs">
             <span>Total:</span>
-            <span className="font-bold text-red-600">{fmt(cut.totals.cancelledOrdersTotal ?? 0)}</span>
+            <span className="font-bold text-red-600">
+              {fmt(cut.totals.cancelledOrdersTotal ?? 0)}
+            </span>
           </div>
         </>
       )}
 
       <div className="text-xs text-center my-1">{line}</div>
-      <div className="text-xs font-bold text-center mb-1">ENTRADAS Y SALIDAS</div>
+      <div className="text-xs font-bold text-center mb-1">
+        ENTRADAS Y SALIDAS
+      </div>
 
       {cut.movements && cut.movements.length > 0 ? (
         <>
@@ -245,8 +250,13 @@ function CajaTicket({
                 {m.type === "manual_in" ? "↓ Entrada" : "↑ Salida"}
                 {m.notes ? `: ${m.notes.substring(0, 12)}` : ""}
               </span>
-              <span className={m.type === "manual_in" ? "text-green-600" : "text-red-600"}>
-                {m.type === "manual_in" ? "+" : "-"}{fmt(m.cashAmount)}
+              <span
+                className={
+                  m.type === "manual_in" ? "text-green-600" : "text-red-600"
+                }
+              >
+                {m.type === "manual_in" ? "+" : "-"}
+                {fmt(m.cashAmount)}
               </span>
             </div>
           ))}
@@ -275,7 +285,9 @@ function CajaTicket({
       {cut.gastos && cut.gastos.items && cut.gastos.items.length > 0 && (
         <>
           <div className="text-xs text-center my-1">{line}</div>
-          <div className="text-xs font-bold text-center mb-1">GASTOS DEL DÍA</div>
+          <div className="text-xs font-bold text-center mb-1">
+            GASTOS DEL DÍA
+          </div>
           <div className="flex justify-between text-xs">
             <span>Cantidad:</span>
             <span>{cut.gastos.items.length}</span>
@@ -617,8 +629,6 @@ export default function CajaPage() {
 
   return (
     <div className="flex h-screen bg-background">
-      <POSSidebar storeSlug={storeSlug} storeName={storeName} />
-
       {/* ── Print ticket overlay (only shown on screen before printing) ── */}
       {showPrintTicket && lastCut && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center print:bg-transparent print:inset-auto print:z-auto print:relative print:flex print:items-start">
@@ -783,7 +793,8 @@ export default function CajaPage() {
                 {
                   label: "Transferencias",
                   value: fmt(
-                    activeSession.totals.transfers + activeSession.totals.mixedTransferSales,
+                    activeSession.totals.transfers +
+                      activeSession.totals.mixedTransferSales,
                   ),
                   color: "text-blue-500",
                 },
@@ -989,7 +1000,6 @@ export default function CajaPage() {
                           <td className="px-4 py-3 text-center">
                             <button
                               onClick={() => {
-                                
                                 setLastCut(c);
                                 setShowPrintTicket(true);
                               }}

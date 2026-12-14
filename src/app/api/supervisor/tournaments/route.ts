@@ -19,11 +19,12 @@ export async function POST(req: Request) {
 
     await dbConnect();
 
-    // Check organizador role
+    // Check pos role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    const allowedRoles = ["pos", "organizer"];
+    if (!allowedRoles.includes(user?.role)) {
       return NextResponse.json(
-        { error: "Se requiere rol de organizador" },
+        { error: "Se requiere rol de pos u organizador" },
         { status: 403 },
       );
     }
@@ -120,11 +121,12 @@ export async function PUT(req: Request) {
 
     await dbConnect();
 
-    // Check organizador role
+    // Check pos role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    const allowedRoles = ["pos", "organizer"];
+    if (!allowedRoles.includes(user?.role)) {
       return NextResponse.json(
-        { error: "Se requiere rol de organizador" },
+        { error: "Se requiere rol de pos u organizador" },
         { status: 403 },
       );
     }
@@ -199,7 +201,7 @@ export async function PUT(req: Request) {
 
 /**
  * GET /api/supervisor/tournaments
- * Get all tournaments (organizador only)
+ * Get all tournaments (pos only)
  */
 export async function GET(req: Request) {
   try {
@@ -210,16 +212,17 @@ export async function GET(req: Request) {
 
     await dbConnect();
 
-    // Check organizador role
+    // Check pos role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    const allowedRoles = ["pos", "organizer"];
+    if (!allowedRoles.includes(user?.role)) {
       return NextResponse.json(
-        { error: "Se requiere rol de organizador" },
+        { error: "Se requiere rol de pos u organizador" },
         { status: 403 },
       );
     }
 
-    // Get all tournaments for this organizador
+    // Get all tournaments for this pos
     const tournaments = await Tournament.find({
       createdBy: session.user._id,
     }).sort({ createdAt: -1 });

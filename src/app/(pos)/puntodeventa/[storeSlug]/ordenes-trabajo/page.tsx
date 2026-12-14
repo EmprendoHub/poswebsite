@@ -229,7 +229,6 @@ export default function POSWorkOrdersPage() {
   if (!pageUnlocked) {
     return (
       <div className="flex h-screen bg-background">
-        <POSSidebar storeSlug={storeSlug} storeName={storeName} />
         <ManagerCodeModal
           onAuthorized={() => setPageUnlocked(true)}
           onCancel={() => router.push(`/puntodeventa/${storeSlug}/`)}
@@ -240,7 +239,6 @@ export default function POSWorkOrdersPage() {
 
   return (
     <div className="flex h-screen bg-background">
-      <POSSidebar storeSlug={storeSlug} storeName={storeName} />
       <div className="flex-1 overflow-y-auto p-6">
         <div className="flex items-center justify-between mb-6">
           <div>

@@ -22,6 +22,7 @@ import {
 } from "react-icons/md";
 import { FiBarChart, FiLogOut } from "react-icons/fi";
 import { BsChevronBarLeft, BsChevronBarRight } from "react-icons/bs";
+import { GiPodiumWinner } from "react-icons/gi";
 
 interface POSSidebarProps {
   storeSlug: string;
@@ -50,6 +51,13 @@ export default function POSSidebar({ storeSlug, storeName }: POSSidebarProps) {
       label: "Caja",
       icon: <MdAccountBalance size={20} />,
       managerOnly: false,
+    },
+    {
+      href: `${base}/torneos`,
+      label: "Torneos",
+      icon: <GiPodiumWinner size={20} />,
+      managerOnly: false,
+      onlyForStores: ["centro-magno"],
     },
     {
       href: `${base}/reporte`,
@@ -81,7 +89,11 @@ export default function POSSidebar({ storeSlug, storeName }: POSSidebarProps) {
       icon: <MdLocalShipping size={20} />,
       managerOnly: false,
     },
-  ].filter((item) => !item.managerOnly || isManager);
+  ].filter((item) => {
+    if (item.managerOnly && !isManager) return false;
+    if (item.onlyForStores && !item.onlyForStores.includes(storeSlug)) return false;
+    return true;
+  });
 
   return (
     <aside className="h-screen print:hidden sticky top-0">

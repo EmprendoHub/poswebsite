@@ -51,27 +51,19 @@ const TournamentTabs = () => {
           if (tournamentList.length > 0) {
             setSelectedTournamentId(tournamentList[0]._id);
           }
+        } else {
+          setTournaments([]);
         }
       } catch (err) {
         console.error("Error loading tournaments:", err);
+        setTournaments([]);
       } finally {
         setLoadingTournaments(false);
       }
     };
 
     fetchTournaments();
-  }, []);
-
-  // Check authorization
-  if (!session || (session?.user as any)?.role !== "organizador") {
-    return (
-      <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg p-6">
-        <p className="text-red-800 dark:text-red-200">
-          No tienes permiso para acceder a esta sección.
-        </p>
-      </div>
-    );
-  }
+  }, [session]);
 
   const tabs = [
     {

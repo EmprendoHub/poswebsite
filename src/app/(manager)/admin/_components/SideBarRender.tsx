@@ -27,34 +27,6 @@ const SideBarRender = () => {
   const { data: session } = useSession();
   const userRole = (session?.user as any)?.role;
 
-  // If user is organizer, only show evento menu
-  // if (userRole === "organizer") {
-  //   return (
-  //     <AdminSidebar>
-  //       <SideBarItem
-  //         icon={<MdEvent size={20} />}
-  //         text={"Eventos"}
-  //         active={pathname === "/admin/evento" ? "true" : "false"}
-  //         url={"/admin/evento"}
-  //       />
-  //     </AdminSidebar>
-  //   );
-  // }
-
-  // If user is organizador, only show torneos menu
-  if (userRole === "organizador") {
-    return (
-      <AdminSidebar>
-        <SideBarItem
-          icon={<MdEvent size={20} />}
-          text={"Torneos"}
-          active={pathname === "/admin/torneos" ? "true" : "false"}
-          url={"/admin/torneos"}
-        />
-      </AdminSidebar>
-    );
-  }
-
   // For manager/director/super_admin role, show menu items
   // (super_admin-only items are conditionally rendered below)
   return (
@@ -130,14 +102,12 @@ const SideBarRender = () => {
           url={"/admin/producto-detalles"}
         />
       )}
-      {userRole === "super_admin" && (
-        <SideBarItem
-          icon={<MdCategory size={20} />}
-          text={"Categorías"}
-          active={pathname.startsWith("/admin/categorias") ? "true" : "false"}
-          url={"/admin/categorias"}
-        />
-      )}
+      <SideBarItem
+        icon={<MdCategory size={20} />}
+        text={"Categorías"}
+        active={pathname.startsWith("/admin/categorias") ? "true" : "false"}
+        url={"/admin/categorias"}
+      />
       <SideBarItem
         icon={<PiUserListLight size={20} />}
         text={"Clientes"}

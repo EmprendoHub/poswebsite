@@ -28,11 +28,6 @@ const TournamentGallery = ({ tournamentId }: { tournamentId: string }) => {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    if ((session?.user as any)?.role !== "organizador") {
-      router.push("/no-autorizado");
-      return;
-    }
-
     const fetchImages = async () => {
       try {
         // If no tournamentId provided, show empty state

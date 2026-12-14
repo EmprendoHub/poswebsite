@@ -58,11 +58,6 @@ const TournamentManagement = () => {
   });
 
   useEffect(() => {
-    if ((session?.user as any)?.role !== "organizador") {
-      router.push("/no-autorizado");
-      return;
-    }
-
     const fetchTournaments = async () => {
       try {
         const response = await fetch("/api/supervisor/tournaments");

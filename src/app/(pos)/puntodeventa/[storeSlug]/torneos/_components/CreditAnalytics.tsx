@@ -37,11 +37,6 @@ const CreditAnalytics = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if ((session?.user as any)?.role !== "organizador") {
-      router.push("/no-autorizado");
-      return;
-    }
-
     const fetchAnalytics = async () => {
       try {
         const response = await fetch("/api/supervisor/credit-analytics");

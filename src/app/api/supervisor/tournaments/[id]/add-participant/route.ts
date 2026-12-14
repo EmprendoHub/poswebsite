@@ -16,9 +16,9 @@ import { sendTournamentParticipantAddedEmail } from "@/lib/tournamentEmailServic
 
 /**
  * POST /api/supervisor/tournaments/:id/add-participant
- * Manually add a participant to a tournament (organizador only)
+ * Manually add a participant to a tournament (pos only)
  * Can add existing customer or create a new one
- * Creates a cash register movement for the organizador's store
+ * Creates a cash register movement for the pos's store
  * Sends confirmation email to the participant
  */
 export async function POST(
@@ -61,11 +61,12 @@ export async function POST(
       delete (global as any).mongoose.modelSchemas.TournamentParticipant;
     }
 
-    // Check organizador role
+    // Check pos role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    const allowedRoles = ["pos", "organizer"];
+    if (!allowedRoles.includes(user?.role)) {
       return NextResponse.json(
-        { error: "Se requiere rol de organizador" },
+        { error: "Se requiere rol de pos u organizador" },
         { status: 403 },
       );
     }
@@ -366,7 +367,7 @@ export async function POST(
       totalPool: tournament.totalPool,
     });
 
-    // Create cash register movement if organizador has an assigned store and ticketCost is provided
+    // Create cash register movement if pos has an assigned store and ticketCost is provided
     console.log("[ADD-PARTICIPANT] Cash register check:", {
       hasAssignedStore: !!user.assignedStore,
       assignedStore: user.assignedStore,
@@ -596,11 +597,12 @@ export async function GET(req: Request) {
 
     await dbConnect();
 
-    // Check organizador role
+    // Check pos role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    const allowedRoles = ["pos", "organizer"];
+    if (!allowedRoles.includes(user?.role)) {
       return NextResponse.json(
-        { error: "Se requiere rol de organizador" },
+        { error: "Se requiere rol de pos u organizador" },
         { status: 403 },
       );
     }
@@ -649,7 +651,7 @@ export async function GET(req: Request) {
 
 /**
  * DELETE /api/supervisor/tournaments/:id/add-participant?participantId=...
- * Remove a participant from tournament (organizador only)
+ * Remove a participant from tournament (pos only)
  * Cancels associated order and cash register movement
  * Updates tournament and session totals
  */
@@ -662,11 +664,12 @@ export async function DELETE(req: Request) {
 
     await dbConnect();
 
-    // Check organizador role
+    // Check pos role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    const allowedRoles = ["pos", "organizer"];
+    if (!allowedRoles.includes(user?.role)) {
       return NextResponse.json(
-        { error: "Se requiere rol de organizador" },
+        { error: "Se requiere rol de pos u organizador" },
         { status: 403 },
       );
     }

@@ -19,11 +19,11 @@ export async function POST(req: Request) {
 
     await dbConnect();
 
-    // Check organizador role
+    // Check pos role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    if (user?.role !== "pos") {
       return NextResponse.json(
-        { error: "Se requiere rol de organizador" },
+        { error: "Se requiere rol de pos" },
         { status: 403 },
       );
     }
@@ -125,11 +125,11 @@ export async function GET(req: Request) {
 
     await dbConnect();
 
-    // Check organizador role
+    // Check pos role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    if (user?.role !== "pos") {
       return NextResponse.json(
-        { error: "Se requiere rol de organizador" },
+        { error: "Se requiere rol de pos" },
         { status: 403 },
       );
     }

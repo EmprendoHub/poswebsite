@@ -8,7 +8,7 @@ import User from "@/backend/models/User";
 
 /**
  * GET /api/supervisor/tournaments/:id
- * Get a specific tournament by ID (organizador only)
+ * Get a specific tournament by ID (pos only)
  */
 export async function GET(
   req: Request,
@@ -22,11 +22,12 @@ export async function GET(
 
     await dbConnect();
 
-    // Check organizador role
+    // Check pos role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    const allowedRoles = ["pos", "organizer"];
+    if (!allowedRoles.includes(user?.role)) {
       return NextResponse.json(
-        { error: "Se requiere rol de organizador" },
+        { error: "Se requiere rol de pos u organizador" },
         { status: 403 },
       );
     }

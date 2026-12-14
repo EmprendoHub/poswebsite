@@ -24,11 +24,6 @@ const PointsLeaderboard = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if ((session?.user as any)?.role !== "organizador") {
-      router.push("/no-autorizado");
-      return;
-    }
-
     const fetchLeaderboard = async () => {
       try {
         const response = await fetch("/api/supervisor/leaderboard");

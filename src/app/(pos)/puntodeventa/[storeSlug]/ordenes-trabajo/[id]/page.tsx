@@ -216,22 +216,9 @@ export default function WorkOrderDetailPage() {
     }
   }
 
-  // if (!pageUnlocked) {
-  //   return (
-  //     <div className="flex h-screen bg-background">
-  //       <POSSidebar storeSlug={storeSlug} storeName={storeName} />
-  //       <ManagerCodeModal
-  //         onAuthorized={() => setPageUnlocked(true)}
-  //         onCancel={() => router.push(`/puntodeventa/${storeSlug}/`)}
-  //       />
-  //     </div>
-  //   );
-  // }
-
   if (loading)
     return (
       <div className="flex h-screen bg-background">
-        <POSSidebar storeSlug={storeSlug} storeName={storeName} />
         <div className="flex-1 p-6">
           <p className="text-muted-foreground animate-pulse">Cargando...</p>
         </div>
@@ -240,7 +227,6 @@ export default function WorkOrderDetailPage() {
 
   return (
     <div className="flex h-screen bg-background">
-      <POSSidebar storeSlug={storeSlug} storeName={storeName} />
       <div className="flex-1 overflow-y-auto p-6 max-w-2xl">
         <button
           onClick={() => router.back()}

@@ -7,23 +7,6 @@ import { getServerSession } from "next-auth";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
-/**
- * Parse a price/number string from a CSV cell robustly.
- *
- * Handles all common formats:
- *   "45.00"       → 45.00   (US decimal)
- *   "2,000.00"    → 2000.00 (US/MX thousands + decimal)
- *   "$2,000.00"   → 2000.00 (US with currency symbol)
- *   "2,000"       → 2000    (US thousands, no decimals)
- *   "45,00"       → 45.00   (EU decimal comma)
- *   "1.234,56"    → 1234.56 (EU thousands dot + decimal comma)
- *   "2.000"       → 2000    (EU thousands dot, no decimals)
- *   "1,234,567"   → 1234567 (multiple comma thousands)
- *   "1.234.567"   → 1234567 (multiple dot thousands)
- *
- * Rule: when both separators are present, the LAST one is the decimal separator.
- * When only one separator is present, 3 digits after it = thousands, ≤2 = decimal.
- */
 function parseCsvNumber(raw: string | undefined): number {
   if (!raw) return 0;
   // Strip currency symbols, spaces, and non-breaking spaces
@@ -72,6 +55,17 @@ function parseCsvNumber(raw: string | undefined): number {
 
   const n = parseFloat(s);
   return isFinite(n) ? Math.round(n * 100) / 100 : 0;
+}
+
+/**
+ * Calculate markup price based on cost.
+ * - Cost ≤ 10,000: apply 5% markup
+ * - Cost > 10,000: apply 3% markup
+ */
+function calculateMarkupPrice(salePrice: number, cost: number): number {
+  if (salePrice <= 0) return salePrice;
+  const markupRate = cost <= 10000 ? 1.05 : 1.03;
+  return Math.round(salePrice * markupRate * 100) / 100;
 }
 
 function toSlug(title: string): string {
@@ -213,10 +207,10 @@ export async function POST(req: Request) {
         ? (matched.currentPrice ?? matched.price ?? null)
         : null;
       const defaultAction: "update" | "create" = matched ? "update" : "create";
-      // 10% markup applied to sale price for new (unmatched) products
+      // Apply tiered markup: 5% for cost ≤10,000, 3% for cost >10,000
       const markedUpPrice =
         defaultAction === "create" && newPrice > 0
-          ? Math.round(newPrice * 1.1 * 100) / 100
+          ? calculateMarkupPrice(newPrice, newCost)
           : newPrice;
 
       results.push({

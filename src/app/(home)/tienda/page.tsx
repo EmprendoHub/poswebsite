@@ -69,18 +69,22 @@ const getStoreData = unstable_cache(
 
     const rawProducts = filteredProducts as any[];
 
-    // Online customers pay 10% more than the base (POS) price
-    const ONLINE_MARKUP = 1.1;
+    // Helper function to calculate tiered markup based on cost: 5% for cost ≤10,000, 3% for cost >10,000
+    function calculateMarkupPrice(salePrice: number, cost: number): number {
+      if (salePrice <= 0) return salePrice;
+      const markupRate = cost <= 10000 ? 1.05 : 1.03;
+      return Math.round(salePrice * markupRate * 100) / 100;
+    }
+
+    // Apply tiered online markup: 5% for cost ≤10,000, 3% for cost >10,000
     const markedUpProducts = rawProducts.map((p) => ({
       ...p,
-      price: p.price
-        ? Math.round(p.price * ONLINE_MARKUP * 100) / 100
-        : p.price,
+      price: p.price ? calculateMarkupPrice(p.price, p.cost ?? 0) : p.price,
       variations:
         p.variations?.map((v: any) => ({
           ...v,
           price: v.price
-            ? Math.round(v.price * ONLINE_MARKUP * 100) / 100
+            ? calculateMarkupPrice(v.price, v.cost ?? p.cost ?? 0)
             : v.price,
         })) ?? [],
     }));
@@ -100,7 +104,9 @@ const getStoreData = unstable_cache(
     // New taxonomy: only offer Main Categories / Attributes that are actually
     // in use by an online, in-stock product (avoids empty filter options).
     const usedMainIds = new Set(
-      markedUpProducts.map((p: any) => p.mainCategory?.toString()).filter(Boolean),
+      markedUpProducts
+        .map((p: any) => p.mainCategory?.toString())
+        .filter(Boolean),
     );
     const usedAttributeIds = new Set(
       markedUpProducts.flatMap(

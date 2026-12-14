@@ -325,7 +325,6 @@ export default function NewWorkOrderPage() {
   if (!pageUnlocked) {
     return (
       <div className="flex h-screen bg-background">
-        <POSSidebar storeSlug={storeSlug} storeName={storeName} />
         <ManagerCodeModal
           onAuthorized={() => setPageUnlocked(true)}
           onCancel={() => router.push(`/puntodeventa/${storeSlug}/`)}
@@ -336,7 +335,6 @@ export default function NewWorkOrderPage() {
 
   return (
     <div className="flex h-screen bg-background">
-      <POSSidebar storeSlug={storeSlug} storeName={storeName} />
       <div className="flex-1 overflow-y-auto p-6 max-w-3xl">
         <button
           onClick={() => router.back()}

@@ -127,7 +127,6 @@ export default function PickupOrdersPage() {
 
   return (
     <div className="flex h-screen bg-background">
-      <POSSidebar storeSlug={storeSlug} storeName={storeName} />
       <div className="flex-1 overflow-auto p-4 md:p-6">
         <div className="max-w-6xl mx-auto">
           {/* Header */}

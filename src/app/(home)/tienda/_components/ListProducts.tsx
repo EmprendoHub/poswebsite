@@ -135,7 +135,7 @@ const ListProducts = ({
       // Escape special regex characters and add word boundaries
       const escapedTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const wordBoundaryRegex = new RegExp(`\\b${escapedTerm}\\b`, "i");
-      
+
       filtered = filtered.filter(
         (product) =>
           wordBoundaryRegex.test(product.title) ||
@@ -339,7 +339,7 @@ const ListProducts = ({
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap gap-6 justify-center items-center w-full">
+            <div className="grid grid-cols-2 md:flex md:flex-wrap gap-2 md:gap-6 justify-center w-full">
               {displayedProducts.map((product: any, index: number) => (
                 <ProductCard
                   item={product}

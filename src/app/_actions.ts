@@ -2470,6 +2470,17 @@ export async function getAllPOSInstagramOrder(searchQuery: any) {
   }
 }
 
+/**
+ * Calculate markup price based on cost.
+ * - Cost ≤ 10,000: apply 5% markup
+ * - Cost > 10,000: apply 3% markup
+ */
+function calculateMarkupPrice(salePrice: number, cost: number): number {
+  if (salePrice <= 0) return salePrice;
+  const markupRate = cost <= 10000 ? 1.05 : 1.03;
+  return Math.round(salePrice * markupRate * 100) / 100;
+}
+
 export async function getOneProduct(slug: any, id: any = "") {
   try {
     await dbConnect();
@@ -2488,17 +2499,15 @@ export async function getOneProduct(slug: any, id: any = "") {
       throw new Error("Either slug or id must be provided");
     }
 
-    // Apply 10% online markup before sending to client
+    // Apply tiered online markup based on cost: 5% for cost ≤10,000, 3% for cost >10,000
     if (product?.availability?.online) {
       const p = product.toObject ? product.toObject() : { ...product };
-      const ONLINE_MARKUP = 1.1;
-      p.price = p.price
-        ? Math.round(p.price * ONLINE_MARKUP * 100) / 100
-        : p.price;
+      const cost = p.cost ?? 0;
+      p.price = p.price ? calculateMarkupPrice(p.price, cost) : p.price;
       p.variations = p.variations?.map((v: any) => ({
         ...v,
         price: v.price
-          ? Math.round(v.price * ONLINE_MARKUP * 100) / 100
+          ? calculateMarkupPrice(v.price, v.cost ?? cost)
           : v.price,
       }));
 
@@ -2595,16 +2604,14 @@ export async function getOneProductWithTrending(slug: string, id: string) {
       );
     }
 
-    // Apply 10% online markup before sending to client
+    // Apply tiered online markup based on cost: 5% for cost ≤10,000, 3% for cost >10,000
     if (p.availability?.online) {
-      const ONLINE_MARKUP = 1.1;
-      p.price = p.price
-        ? Math.round(p.price * ONLINE_MARKUP * 100) / 100
-        : p.price;
+      const cost = p.cost ?? 0;
+      p.price = p.price ? calculateMarkupPrice(p.price, cost) : p.price;
       p.variations = p.variations?.map((v: any) => ({
         ...v,
         price: v.price
-          ? Math.round(v.price * ONLINE_MARKUP * 100) / 100
+          ? calculateMarkupPrice(v.price, v.cost ?? cost)
           : v.price,
       }));
     }
@@ -2686,17 +2693,15 @@ const getCachedEditorsProducts = unstable_cache(
       .limit(20)
       .lean();
 
-    const ONLINE_MARKUP = 1.1;
+    // Apply tiered online markup based on cost: 5% for cost ≤10,000, 3% for cost >10,000
     const markedUp = (editorsProducts as any[]).map((p) => ({
       ...p,
-      price: p.price
-        ? Math.round(p.price * ONLINE_MARKUP * 100) / 100
-        : p.price,
+      price: p.price ? calculateMarkupPrice(p.price, p.cost ?? 0) : p.price,
       variations:
         p.variations?.map((v: any) => ({
           ...v,
           price: v.price
-            ? Math.round(v.price * ONLINE_MARKUP * 100) / 100
+            ? calculateMarkupPrice(v.price, v.cost ?? p.cost ?? 0)
             : v.price,
         })) ?? [],
     }));

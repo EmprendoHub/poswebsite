@@ -786,7 +786,6 @@ export default function POSReportPage() {
   return (
     <>
       <div className="flex h-screen bg-background">
-        <POSSidebar storeSlug={storeSlug} storeName={storeName} />
         <div className="flex-1 overflow-y-auto p-6">
           <div className="flex items-center justify-between mb-6 print:hidden">
             <div>
@@ -900,10 +899,11 @@ export default function POSReportPage() {
                     { year: "numeric", month: "long", day: "numeric" },
                   )}{" "}
                   al{" "}
-                  {new Date(endDate + "T12:00:00").toLocaleDateString(
-                    "es-MX",
-                    { year: "numeric", month: "long", day: "numeric" },
-                  )}
+                  {new Date(endDate + "T12:00:00").toLocaleDateString("es-MX", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
                 </>
               )}
             </p>
@@ -970,14 +970,19 @@ export default function POSReportPage() {
                                   ).join(" + ")
                                 : (() => {
                                     if (order.payMethod) {
-                                      if (order.payMethod === "EFECTIVO") return "Efectivo";
-                                      if (order.payMethod === "TERMINAL") return "Terminal";
-                                      if (order.payMethod === "TRANSFERENCIA") return "Transferencia";
-                                      if (order.payMethod === "MIXTO") return "Mixto";
+                                      if (order.payMethod === "EFECTIVO")
+                                        return "Efectivo";
+                                      if (order.payMethod === "TERMINAL")
+                                        return "Terminal";
+                                      if (order.payMethod === "TRANSFERENCIA")
+                                        return "Transferencia";
+                                      if (order.payMethod === "MIXTO")
+                                        return "Mixto";
                                     }
                                     const ref = order.paymentInfo?.id ?? "";
                                     if (ref === "EFECTIVO") return "Efectivo";
-                                    if (ref.startsWith("TRANSFERENCIA")) return "Transferencia";
+                                    if (ref.startsWith("TRANSFERENCIA"))
+                                      return "Transferencia";
                                     if (ref.startsWith("MIXTO")) return "Mixto";
                                     if (ref) return "Terminal";
                                     return order.paymentMethod || "—";

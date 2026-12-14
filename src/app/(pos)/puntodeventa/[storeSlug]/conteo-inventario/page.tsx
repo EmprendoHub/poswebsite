@@ -129,7 +129,6 @@ export default function POSInventarioPage() {
 
   return (
     <div className="flex h-screen bg-background">
-      <POSSidebar storeSlug={storeSlug} storeName={storeSlug} />
       <main className="flex-1 overflow-auto">
         <InventarioContent storeSlug={storeSlug} />
       </main>

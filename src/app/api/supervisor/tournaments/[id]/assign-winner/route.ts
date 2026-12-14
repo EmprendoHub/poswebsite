@@ -28,7 +28,8 @@ export async function POST(
 
     // Check supervisor role
     const user = await User.findById(session.user._id);
-    if (user?.role !== "organizador") {
+    const allowedRoles = ["pos", "organizer"];
+    if (!allowedRoles.includes(user?.role)) {
       return NextResponse.json(
         { error: "Se requiere rol de supervisor" },
         { status: 403 },

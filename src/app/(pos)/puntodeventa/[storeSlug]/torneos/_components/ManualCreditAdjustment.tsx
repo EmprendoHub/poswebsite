@@ -52,11 +52,6 @@ const ManualCreditAdjustment = () => {
   ];
 
   useEffect(() => {
-    if ((session?.user as any)?.role !== "organizador") {
-      router.push("/no-autorizado");
-      return;
-    }
-
     const fetchCustomers = async () => {
       try {
         const response = await fetch("/api/supervisor/customers");

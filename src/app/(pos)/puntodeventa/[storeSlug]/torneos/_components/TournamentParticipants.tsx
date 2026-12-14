@@ -75,10 +75,6 @@ const TournamentParticipants = ({ tournamentId }: { tournamentId: string }) => {
 
   useEffect(() => {
     const userRole = (session?.user as any)?.role;
-    if (userRole !== "organizador") {
-      router.push("/no-autorizado");
-      return;
-    }
 
     const fetchData = async () => {
       try {

@@ -14,12 +14,13 @@ import {
   MdRefresh,
   MdWarning,
 } from "react-icons/md";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, usePathname } from "next/navigation";
 import { usePOSSync } from "@/hooks/usePOSSync";
 
 export default function POSSalesPage() {
   const params = useParams();
   const router = useRouter();
+  const pathname = usePathname();
   const storeSlug = params?.storeSlug as string;
   const { data: session } = useSession();
   const cashierName =
@@ -49,28 +50,39 @@ export default function POSSalesPage() {
   }, [storeSlug]);
 
   // ── Guard: redirect to /caja if no open session ──
+  // Only check for POS sales page
+  // Skip check for other child routes like /reporte, /cardex, /torneos, etc.
+
   useEffect(() => {
     if (!storeId) return;
+
+    // Only require caja check on the main sales page
+    const requiresCaja = pathname === `/puntodeventa/${storeSlug}`;
+
+    if (!requiresCaja) {
+      setCajaChecked(true);
+      return; // Don't redirect if on a route that doesn't require caja
+    }
     fetch(`/api/pos/caja/state?storeId=${storeId}`)
       .then((r) => r.json())
       .then((data) => {
         if (data?.activeSession) {
           setCajaOpen(true);
         } else {
+          console.log("Caja is closed, redirecting to /caja");
           router.replace(`/puntodeventa/${storeSlug}/caja`);
         }
       })
-      .catch(() => {
-        // On network error let them through rather than blocking forever
-        setCajaOpen(true);
-      })
-      .finally(() => setCajaChecked(true));
-  }, [storeId, storeSlug, router]);
+      .catch((err) => {
+        console.error("Error checking caja state:", err);
+      });
+    setCajaChecked(true);
+  }, [storeId, storeSlug, pathname, router]);
 
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [customerName, setCustomerName] = useState("Publico General");
-  const [customerPhone, setCustomerPhone] = useState("");
   const [showCheckout, setShowCheckout] = useState(false);
+  const [customerName, setCustomerName] = useState<string>("");
+  const [customerPhone, setCustomerPhone] = useState<string>("");
   const [lastOrderId, setLastOrderId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -148,7 +160,6 @@ export default function POSSalesPage() {
   if (!cajaChecked) {
     return (
       <div className="flex h-screen bg-background">
-        <POSSidebar storeSlug={storeSlug} storeName={storeName} />
         <div className="flex-1 flex flex-col items-center justify-center gap-4 text-muted-foreground">
           <MdLock size={40} className="opacity-30" />
           <p className="text-sm">Verificando estado de caja…</p>
@@ -159,8 +170,6 @@ export default function POSSalesPage() {
 
   return (
     <div className="flex h-screen bg-background">
-      <POSSidebar storeSlug={storeSlug} storeName={storeName} />
-
       <div className="flex-1 flex flex-col">
         {/* ── Offline banner ───────────────────────────────────────────── */}
         {!isOnline && (
@@ -267,10 +276,7 @@ export default function POSSalesPage() {
             {/* Error toast - out of stock */}
             {error && (
               <div className="mt-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl px-4 py-3 flex items-center gap-3">
-                <MdWarning
-                  size={22}
-                  className="text-red-500 flex-shrink-0"
-                />
+                <MdWarning size={22} className="text-red-500 flex-shrink-0" />
                 <div className="flex-1">
                   <p className="text-sm text-red-700 dark:text-red-400">
                     {error}
