@@ -178,7 +178,9 @@ function generateAuditHtmlReport(params: AuditReportParams): string {
 
     products.forEach((product) => {
       const lastAudited = product.lastAudited
-        ? new Date(product.lastAudited).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })
+        ? new Date(product.lastAudited).toLocaleDateString("es-MX", {
+            timeZone: "America/Mexico_City",
+          })
         : "Nunca";
       html += `
           <tr>

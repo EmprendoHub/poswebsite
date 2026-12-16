@@ -475,7 +475,7 @@ export async function GET(req: Request) {
         terminalCount: 0,
         unknownCount: 0,
       };
-      
+
       for (const o of orderList as any[]) {
         if (o.orderStatus === "Cancelado") {
           debugStats.cancelledSkipped++;
@@ -496,17 +496,22 @@ export async function GET(req: Request) {
           debugStats.terminalCount++;
         }
       }
-      
+
       // Log for debugging
       console.log("[REVENUE DEBUG]", {
-        dateRange: { from, to, start: start.toISOString(), end: end.toISOString() },
+        dateRange: {
+          from,
+          to,
+          start: start.toISOString(),
+          end: end.toISOString(),
+        },
         storeId,
         branchFilter,
         debugStats,
         calculatedEfectivo: revenueEfectivo,
         calculatedTerminal: revenueTerminal,
       });
-      
+
       revenueEfectivo = Math.round(revenueEfectivo * 100) / 100;
       revenueTerminal = Math.round(revenueTerminal * 100) / 100;
 

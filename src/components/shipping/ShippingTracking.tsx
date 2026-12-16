@@ -55,8 +55,8 @@ const ShippingTracking: React.FC<ShippingTrackingProps> = ({
     try {
       const response = await fetch(
         `/api/shipping/tracking?trackingNumber=${encodeURIComponent(
-          trackingNumber
-        )}`
+          trackingNumber,
+        )}`,
       );
       const data = await response.json();
 
@@ -230,7 +230,7 @@ const ShippingTracking: React.FC<ShippingTrackingProps> = ({
               <p className="font-semibold">
                 {new Date(tracking.estimatedDelivery).toLocaleDateString(
                   "es-MX",
-                  { timeZone: "America/Mexico_City" }
+                  { timeZone: "America/Mexico_City" },
                 )}
               </p>
             </div>

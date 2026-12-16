@@ -245,7 +245,10 @@ export default function WorkOrderDetailPage() {
                   Orden #{wo.workOrderNumber}
                 </h1>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {wo.type} · {new Date(wo.createdAt).toLocaleString("es-MX", { timeZone: "America/Mexico_City" })}
+                  {wo.type} ·{" "}
+                  {new Date(wo.createdAt).toLocaleString("es-MX", {
+                    timeZone: "America/Mexico_City",
+                  })}
                 </p>
               </div>
               <span className={`text-sm font-bold ${statusColors[wo.status]}`}>

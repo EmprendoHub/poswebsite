@@ -298,7 +298,10 @@ const TournamentManagement = () => {
                       "es-MX",
                       { timeZone: "America/Mexico_City" },
                     )}{" "}
-                    - {new Date(tournament.endDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}
+                    -{" "}
+                    {new Date(tournament.endDate).toLocaleDateString("es-MX", {
+                      timeZone: "America/Mexico_City",
+                    })}
                   </span>
                   <span className="flex items-center gap-1">
                     <MdAttachMoney size={14} />${tournament.ticketCost}

@@ -359,13 +359,15 @@ export default function PickupOrdersPage() {
                       {/* Date Info */}
                       <p className="text-xs text-muted-foreground mb-4">
                         📅{" "}
-                        {new Date(order.createdAt).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}
+                        {new Date(order.createdAt).toLocaleDateString("es-MX", {
+                          timeZone: "America/Mexico_City",
+                        })}
                         {order.pickupReadyDate && (
                           <span className="block">
                             ✓ Notificado:{" "}
                             {new Date(order.pickupReadyDate).toLocaleDateString(
                               "es-MX",
-                              { timeZone: "America/Mexico_City" }
+                              { timeZone: "America/Mexico_City" },
                             )}
                           </span>
                         )}

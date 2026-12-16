@@ -275,13 +275,17 @@ const CreditDashboard = () => {
                     {/* Dates and details */}
                     <div className="flex flex-wrap gap-4 text-xs text-zinc-500 ml-10">
                       <span>
-                        {new Date(tx.createdAt).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}
+                        {new Date(tx.createdAt).toLocaleDateString("es-MX", {
+                          timeZone: "America/Mexico_City",
+                        })}
                       </span>
                       {tx.expiryDate && (
                         <span className="flex items-center gap-1">
                           <MdTimer size={12} />
                           Vence:{" "}
-                          {new Date(tx.expiryDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}
+                          {new Date(tx.expiryDate).toLocaleDateString("es-MX", {
+                            timeZone: "America/Mexico_City",
+                          })}
                           {tx.daysRemaining && (
                             <span className="ml-1">
                               ({tx.daysRemaining} días)

@@ -614,7 +614,9 @@ export default function CajaPage() {
     const query = searchQuery;
     return (
       cut.cutNumber.toString().includes(query) ||
-      new Date(cut.createdAt).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" }).includes(query)
+      new Date(cut.createdAt)
+        .toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })
+        .includes(query)
     );
   });
 

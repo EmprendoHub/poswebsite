@@ -172,7 +172,8 @@ export async function POST(req: Request) {
             totalsUpdate["totals.mixedCashSales"] = cashAmount;
             // Parse the transactionRef to determine if card portion is TARJETA or TRANSFERENCIA
             // ref format: MIXTO-CASH:150.00-TARJETA:150.00 or MIXTO-CASH:150.00-TRANSFERENCIA:150.00
-            const isMixedTransfer = order.transactionRef?.includes("TRANSFERENCIA");
+            const isMixedTransfer =
+              order.transactionRef?.includes("TRANSFERENCIA");
             if (isMixedTransfer) {
               totalsUpdate["totals.mixedTransferSales"] = cardAmount;
             } else {

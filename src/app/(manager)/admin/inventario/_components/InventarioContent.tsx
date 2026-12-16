@@ -2736,7 +2736,8 @@ export default function InventarioContent({
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <p className="font-semibold text-sm">
-                      {formatMXDate(session.startedAt)} - {session.startedByName}
+                      {formatMXDate(session.startedAt)} -{" "}
+                      {session.startedByName}
                     </p>
                     <div className="mt-2 flex gap-4 text-xs text-muted-foreground">
                       <span>

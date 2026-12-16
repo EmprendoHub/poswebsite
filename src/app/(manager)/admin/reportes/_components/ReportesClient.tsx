@@ -88,18 +88,25 @@ const fmt = (n: number) =>
   "$" + Number(n ?? 0).toLocaleString("es-MX", { minimumFractionDigits: 2 });
 
 // Format UTC date to Mexico City timezone
-const formatMXTime = (date: Date | string, options?: { time?: boolean; date?: boolean }) => {
+const formatMXTime = (
+  date: Date | string,
+  options?: { time?: boolean; date?: boolean },
+) => {
   const dateObj = typeof date === "string" ? new Date(date) : date;
   const timeZone = "America/Mexico_City";
   const defaults = { date: true, time: true };
   const opts = { ...defaults, ...options };
-  
+
   if (opts.date && opts.time) {
     return dateObj.toLocaleString("es-MX", { timeZone });
   } else if (opts.date) {
     return dateObj.toLocaleDateString("es-MX", { timeZone });
   } else if (opts.time) {
-    return dateObj.toLocaleTimeString("es-MX", { timeZone, hour: "2-digit", minute: "2-digit" });
+    return dateObj.toLocaleTimeString("es-MX", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   }
   return "";
 };
@@ -132,7 +139,9 @@ export default function ReportesClient() {
   const [mainCategories, setMainCategories] = useState<any[]>([]);
   const [subCategories, setSubCategories] = useState<any[]>([]);
   const [attributes, setAttributes] = useState<any[]>([]);
-  const [topProductsSort, setTopProductsSort] = useState<"qty" | "revenue">("qty");
+  const [topProductsSort, setTopProductsSort] = useState<"qty" | "revenue">(
+    "qty",
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -168,7 +177,17 @@ export default function ReportesClient() {
     } finally {
       setLoading(false);
     }
-  }, [from, to, storeId, category, brand, gender, mainCategory, subCategory, attribute]);
+  }, [
+    from,
+    to,
+    storeId,
+    category,
+    brand,
+    gender,
+    mainCategory,
+    subCategory,
+    attribute,
+  ]);
 
   useEffect(() => {
     load();
@@ -196,15 +215,21 @@ export default function ReportesClient() {
         .catch(() => {}),
       fetch("/api/categories?kind=main")
         .then((r) => r.json())
-        .then((d) => setMainCategories(d?.categories ?? (Array.isArray(d) ? d : [])))
+        .then((d) =>
+          setMainCategories(d?.categories ?? (Array.isArray(d) ? d : [])),
+        )
         .catch(() => {}),
       fetch("/api/categories?kind=sub")
         .then((r) => r.json())
-        .then((d) => setSubCategories(d?.categories ?? (Array.isArray(d) ? d : [])))
+        .then((d) =>
+          setSubCategories(d?.categories ?? (Array.isArray(d) ? d : [])),
+        )
         .catch(() => {}),
       fetch("/api/categories?kind=attribute")
         .then((r) => r.json())
-        .then((d) => setAttributes(d?.categories ?? (Array.isArray(d) ? d : [])))
+        .then((d) =>
+          setAttributes(d?.categories ?? (Array.isArray(d) ? d : [])),
+        )
         .catch(() => {}),
     ]);
   }, []);
@@ -387,7 +412,9 @@ export default function ReportesClient() {
               >
                 <option value="">Todas</option>
                 {subCategories
-                  .filter((s: any) => !mainCategory || s.parent === mainCategory)
+                  .filter(
+                    (s: any) => !mainCategory || s.parent === mainCategory,
+                  )
                   .map((s: any) => (
                     <option key={s._id} value={s._id}>
                       {s.name}
@@ -458,11 +485,7 @@ export default function ReportesClient() {
           {tab === "finanzas" && <FinanzasTab data={data} />}
           {tab === "inventario" && <InventarioTab data={data.inventario} />}
           {tab === "productos" && (
-            <ProductosTab
-              from={from}
-              to={to}
-              storeId={storeId}
-            />
+            <ProductosTab from={from} to={to} storeId={storeId} />
           )}
         </>
       )}
@@ -543,7 +566,9 @@ function VentasTab({
                 className="px-3 py-2 text-sm border border-muted rounded-lg bg-card text-foreground"
               >
                 <option value="qty">Ordenar por: Unidades Vendidas</option>
-                <option value="revenue">Ordenar por: Mayor Costo (Ingresos)</option>
+                <option value="revenue">
+                  Ordenar por: Mayor Costo (Ingresos)
+                </option>
               </select>
             </div>
             <Table
@@ -1508,18 +1533,21 @@ function ProductosTab({
           to,
         });
         if (storeId) params.set("storeId", storeId);
-        
-        console.log("🔍 Loading product report with params:", Object.fromEntries(params));
-        
+
+        console.log(
+          "🔍 Loading product report with params:",
+          Object.fromEntries(params),
+        );
+
         const res = await fetch(`/api/reports/product-detail?${params}`);
         const data = await res.json();
-        
+
         if (!res.ok) {
           setReportError(data.error || "Error loading report");
           console.error("❌ API Error:", data.error);
           return;
         }
-        
+
         console.log("✅ Report data loaded:", data);
         setReportData(data);
       } catch (e) {
@@ -1750,9 +1778,7 @@ function ProductosTab({
         <Kpi
           label="Ganancia Neta"
           value={fmt(sales?.profit || 0)}
-          color={
-            (sales?.profit || 0) >= 0 ? "text-green-600" : "text-red-600"
-          }
+          color={(sales?.profit || 0) >= 0 ? "text-green-600" : "text-red-600"}
         />
       </div>
 
@@ -1765,16 +1791,16 @@ function ProductosTab({
           label="Margen de Ganancia"
           value={`${(sales?.profitMargin || 0).toFixed(2)}%`}
           color={
-            (sales?.profitMargin || 0) >= 0
-              ? "text-green-600"
-              : "text-red-600"
+            (sales?.profitMargin || 0) >= 0 ? "text-green-600" : "text-red-600"
           }
         />
       </div>
 
       {/* Orders Table */}
       {orders && orders.length > 0 && (
-        <Section title={`Pedidos que incluyen este producto (${orders.length})`}>
+        <Section
+          title={`Pedidos que incluyen este producto (${orders.length})`}
+        >
           <Table
             cols={[
               "Número de Pedido",

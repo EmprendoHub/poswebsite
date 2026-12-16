@@ -222,8 +222,14 @@ const TournamentBrowser = () => {
                 <div className="flex items-center gap-2 text-xs text-zinc-500 border-t border-white/5 pt-3">
                   <MdTimer size={14} />
                   <span>
-                    {new Date(tournament.startDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}{" "}
-                    - {new Date(tournament.endDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}
+                    {new Date(tournament.startDate).toLocaleDateString(
+                      "es-MX",
+                      { timeZone: "America/Mexico_City" },
+                    )}{" "}
+                    -{" "}
+                    {new Date(tournament.endDate).toLocaleDateString("es-MX", {
+                      timeZone: "America/Mexico_City",
+                    })}
                   </span>
                 </div>
 

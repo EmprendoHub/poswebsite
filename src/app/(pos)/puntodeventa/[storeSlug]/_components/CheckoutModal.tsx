@@ -455,7 +455,14 @@ export default function CheckoutModal({
                 Método de pago
               </p>
               <div className="grid grid-cols-2 gap-2">
-                {(["EFECTIVO", "TERMINAL", "TRANSFERENCIA", "MIXTO"] as PayMethod[]).map((m) => (
+                {(
+                  [
+                    "EFECTIVO",
+                    "TERMINAL",
+                    "TRANSFERENCIA",
+                    "MIXTO",
+                  ] as PayMethod[]
+                ).map((m) => (
                   <button
                     key={m}
                     onClick={() => handlePayMethodChange(m)}
@@ -536,7 +543,10 @@ export default function CheckoutModal({
                   </div>
                   <div className="flex flex-col gap-1">
                     <label className="text-xs text-muted-foreground font-medium px-1">
-                      Cargo a {mixedCardType === "TRANSFERENCIA" ? "transferencia" : "terminal"}
+                      Cargo a{" "}
+                      {mixedCardType === "TRANSFERENCIA"
+                        ? "transferencia"
+                        : "terminal"}
                     </label>
                     <input
                       type="number"
@@ -547,7 +557,7 @@ export default function CheckoutModal({
                     />
                   </div>
                 </div>
-                
+
                 <div className="flex gap-2">
                   <button
                     onClick={() => setMixedCardType("TARJETA")}

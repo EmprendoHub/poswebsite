@@ -52,18 +52,25 @@ function getPayMethodLabel(method: string): string {
 }
 
 // Format UTC date to Mexico City timezone
-const formatMXTime = (date: Date | string, options?: { time?: boolean; date?: boolean }) => {
+const formatMXTime = (
+  date: Date | string,
+  options?: { time?: boolean; date?: boolean },
+) => {
   const dateObj = typeof date === "string" ? new Date(date) : date;
   const timeZone = "America/Mexico_City";
   const defaults = { date: true, time: true };
   const opts = { ...defaults, ...options };
-  
+
   if (opts.date && opts.time) {
     return dateObj.toLocaleString("es-MX", { timeZone });
   } else if (opts.date) {
     return dateObj.toLocaleDateString("es-MX", { timeZone });
   } else if (opts.time) {
-    return dateObj.toLocaleTimeString("es-MX", { timeZone, hour: "2-digit", minute: "2-digit" });
+    return dateObj.toLocaleTimeString("es-MX", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   }
   return "";
 };
@@ -914,7 +921,12 @@ export default function POSReportPage() {
                   Ventas del{" "}
                   {new Date(selectedDate + "T12:00:00").toLocaleDateString(
                     "es-MX",
-                    { year: "numeric", month: "long", day: "numeric", timeZone: "America/Mexico_City" },
+                    {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                      timeZone: "America/Mexico_City",
+                    },
                   )}{" "}
                   al{" "}
                   {new Date(endDate + "T12:00:00").toLocaleDateString("es-MX", {
@@ -1048,7 +1060,10 @@ export default function POSReportPage() {
                             )}
                           </td>
                           <td className="px-4 py-3 text-xs text-muted-foreground">
-                            {formatMXTime(order.createdAt, { time: true, date: false })}
+                            {formatMXTime(order.createdAt, {
+                              time: true,
+                              date: false,
+                            })}
                           </td>
                           <td className="px-4 py-3 text-center">
                             <div className="flex items-center justify-center gap-1">

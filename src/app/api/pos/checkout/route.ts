@@ -97,7 +97,9 @@ export async function POST(req: Request) {
   if (payMethod === "MIXTO") {
     const cashMatch = (transactionRef ?? "").match(/CASH:([\d.]+)/);
     // Match either CARD, TARJETA, or TRANSFERENCIA format
-    const cardMatch = (transactionRef ?? "").match(/(CARD|TARJETA|TRANSFERENCIA):([\d.]+)/);
+    const cardMatch = (transactionRef ?? "").match(
+      /(CARD|TARJETA|TRANSFERENCIA):([\d.]+)/,
+    );
     const mixCash = cashMatch ? Number(cashMatch[1]) : 0;
     const mixCard = cardMatch ? Number(cardMatch[2]) : 0;
     const mixTotalCents = Math.round((mixCash + mixCard) * 100);
@@ -215,7 +217,9 @@ export async function POST(req: Request) {
           cardAmount = Number(amountPaid);
         } else if (payMethod === "MIXTO") {
           const cashMatch = transactionRef?.match(/CASH:([\d.]+)/);
-          const cardMatch = transactionRef?.match(/(CARD|TARJETA|TRANSFERENCIA):([\d.]+)/);
+          const cardMatch = transactionRef?.match(
+            /(CARD|TARJETA|TRANSFERENCIA):([\d.]+)/,
+          );
           cashAmount = cashMatch ? Number(cashMatch[1]) : 0;
           cardAmount = cardMatch ? Number(cardMatch[2]) : 0;
         }
