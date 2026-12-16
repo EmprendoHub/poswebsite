@@ -467,20 +467,46 @@ export async function GET(req: Request) {
       });
       let revenueEfectivo = 0;
       let revenueTerminal = 0;
+      let debugStats = {
+        totalOrders: orderList.length,
+        cancelledSkipped: 0,
+        efectivoCount: 0,
+        mixtoCount: 0,
+        terminalCount: 0,
+        unknownCount: 0,
+      };
+      
       for (const o of orderList as any[]) {
-        if (o.orderStatus === "Cancelado") continue;
+        if (o.orderStatus === "Cancelado") {
+          debugStats.cancelledSkipped++;
+          continue;
+        }
         const pid: string = o.paymentInfo?.id ?? "";
         const amt: number = o.paymentInfo?.amountPaid ?? 0;
         if (pid === "EFECTIVO") {
           revenueEfectivo += amt;
+          debugStats.efectivoCount++;
         } else if (pid.startsWith("MIXTO")) {
           const { cash, card } = _parseMixto(pid);
           revenueEfectivo += cash;
           revenueTerminal += card;
+          debugStats.mixtoCount++;
         } else {
           revenueTerminal += amt;
+          debugStats.terminalCount++;
         }
       }
+      
+      // Log for debugging
+      console.log("[REVENUE DEBUG]", {
+        dateRange: { from, to, start: start.toISOString(), end: end.toISOString() },
+        storeId,
+        branchFilter,
+        debugStats,
+        calculatedEfectivo: revenueEfectivo,
+        calculatedTerminal: revenueTerminal,
+      });
+      
       revenueEfectivo = Math.round(revenueEfectivo * 100) / 100;
       revenueTerminal = Math.round(revenueTerminal * 100) / 100;
 

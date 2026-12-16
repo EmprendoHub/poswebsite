@@ -115,6 +115,7 @@ function CajaTicket({
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
+      timeZone: "America/Mexico_City",
     });
 
   const isCierre = cut.type === "cierre";
@@ -445,6 +446,7 @@ export default function CajaPage() {
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
+      timeZone: "America/Mexico_City",
     });
 
   /* ── Open caja ── */
@@ -612,7 +614,7 @@ export default function CajaPage() {
     const query = searchQuery;
     return (
       cut.cutNumber.toString().includes(query) ||
-      new Date(cut.createdAt).toLocaleDateString("es-MX").includes(query)
+      new Date(cut.createdAt).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" }).includes(query)
     );
   });
 

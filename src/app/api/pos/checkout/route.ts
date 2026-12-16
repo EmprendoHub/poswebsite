@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 import { options } from "@/app/api/auth/[...nextauth]/options";
-import { newCSTDate } from "@/backend/helpers";
 import Order from "@/backend/models/Order";
 import StoreInventory from "@/backend/models/StoreInventory";
 import Store from "@/backend/models/Store";
@@ -167,8 +166,8 @@ export async function POST(req: Request) {
               paymentIntent: transactionRef || "POS",
             },
             orderStatus,
-            createdAt: newCSTDate(),
-            updatedAt: newCSTDate(),
+            createdAt: new Date(),
+            updatedAt: new Date(),
           },
         ],
         { session: mongoSession },
@@ -236,6 +235,7 @@ export async function POST(req: Request) {
               createdByName: (authSession?.user as any)?.name || "Cajero",
               createdBy: (authSession?.user as any)?._id,
               notes: payMethod === "MIXTO" ? transactionRef : undefined,
+              createdAt: new Date(),
             },
           ],
           { session: mongoSession },

@@ -229,7 +229,8 @@ const ShippingTracking: React.FC<ShippingTrackingProps> = ({
               <p className="text-gray-600">Entrega estimada</p>
               <p className="font-semibold">
                 {new Date(tracking.estimatedDelivery).toLocaleDateString(
-                  "es-MX"
+                  "es-MX",
+                  { timeZone: "America/Mexico_City" }
                 )}
               </p>
             </div>

@@ -331,7 +331,7 @@ export default function POSWorkOrdersPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
-                      {new Date(wo.createdAt).toLocaleDateString("es-MX")}
+                      {new Date(wo.createdAt).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}
                     </td>
                     <td className="px-4 py-3">
                       <Link

@@ -73,6 +73,7 @@ export async function POST(req: Request) {
       createdByName: user?.name || "Cajero",
       authorizedById: authorizedById || null,
       authorizedByName: authorizedByName || null,
+      createdAt: new Date(),
     });
 
     // Update session totals

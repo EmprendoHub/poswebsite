@@ -174,6 +174,7 @@ const MyTournaments = () => {
                       ).toLocaleDateString("es-MX", {
                         month: "short",
                         day: "numeric",
+                        timeZone: "America/Mexico_City",
                       })}{" "}
                       -{" "}
                       {new Date(
@@ -181,6 +182,7 @@ const MyTournaments = () => {
                       ).toLocaleDateString("es-MX", {
                         month: "short",
                         day: "numeric",
+                        timeZone: "America/Mexico_City",
                       })}
                     </span>
                     <span className="flex items-center gap-1">

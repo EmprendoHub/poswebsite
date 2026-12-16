@@ -158,6 +158,7 @@ export async function POST(req: Request) {
             notes: `[OFFLINE ${new Date(order.createdAt).toLocaleString("es-MX")}]${order.payMethod === "MIXTO" ? ` ${order.transactionRef}` : ""}`,
             createdByName: (session?.user as any)?.name || "Cajero",
             createdBy: (session?.user as any)?._id,
+            createdAt: new Date(),
           });
 
           const totalsUpdate: Record<string, number> = {};

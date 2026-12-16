@@ -101,6 +101,7 @@ export async function POST(req: Request) {
       createdByName: user?.name || "Cajero",
       authorizedById: authorizedById || null,
       authorizedByName: authorizedByName || null,
+      createdAt: new Date(),
     });
 
     // 3. Increment outflows on the active session

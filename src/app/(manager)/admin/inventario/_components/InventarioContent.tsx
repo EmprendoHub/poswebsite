@@ -97,6 +97,14 @@ type View =
   | "discrepancies"
   | "pending-inventory";
 
+// Format UTC date to Mexico City timezone
+const formatMXDate = (date: Date | string) => {
+  const dateObj = typeof date === "string" ? new Date(date) : date;
+  return dateObj.toLocaleDateString("es-MX", {
+    timeZone: "America/Mexico_City",
+  });
+};
+
 // ─── Main Component ────────────────────────────────────────────────────────────
 export default function InventarioContent({
   storeSlug,
@@ -2728,8 +2736,7 @@ export default function InventarioContent({
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <p className="font-semibold text-sm">
-                      {new Date(session.startedAt).toLocaleDateString()} -{" "}
-                      {session.startedByName}
+                      {formatMXDate(session.startedAt)} - {session.startedByName}
                     </p>
                     <div className="mt-2 flex gap-4 text-xs text-muted-foreground">
                       <span>

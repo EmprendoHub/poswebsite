@@ -183,6 +183,7 @@ export default function CheckoutModal({
           hour12: false,
           hour: "2-digit",
           minute: "2-digit",
+          timeZone: "America/Mexico_City",
         });
         setReceipt({
           orderId: `LOCAL-${time}`,
@@ -627,6 +628,7 @@ function SaleReceipt({
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
+      timeZone: "America/Mexico_City",
     });
 
   const line = "═ ".repeat(22);

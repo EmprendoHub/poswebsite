@@ -442,6 +442,7 @@ const TournamentParticipants = ({ tournamentId }: { tournamentId: string }) => {
                     Registrado:{" "}
                     {new Date(participant.registrationDate).toLocaleDateString(
                       "es-MX",
+                      { timeZone: "America/Mexico_City" },
                     )}
                   </p>
                 </div>

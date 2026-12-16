@@ -87,6 +87,23 @@ const STATUS_COLOR: Record<string, string> = {
 const fmt = (n: number) =>
   "$" + Number(n ?? 0).toLocaleString("es-MX", { minimumFractionDigits: 2 });
 
+// Format UTC date to Mexico City timezone
+const formatMXTime = (date: Date | string, options?: { time?: boolean; date?: boolean }) => {
+  const dateObj = typeof date === "string" ? new Date(date) : date;
+  const timeZone = "America/Mexico_City";
+  const defaults = { date: true, time: true };
+  const opts = { ...defaults, ...options };
+  
+  if (opts.date && opts.time) {
+    return dateObj.toLocaleString("es-MX", { timeZone });
+  } else if (opts.date) {
+    return dateObj.toLocaleDateString("es-MX", { timeZone });
+  } else if (opts.time) {
+    return dateObj.toLocaleTimeString("es-MX", { timeZone, hour: "2-digit", minute: "2-digit" });
+  }
+  return "";
+};
+
 const today = () => new Date().toISOString().split("T")[0];
 const firstMonth = () => {
   const now = new Date();
@@ -724,16 +741,7 @@ function VentasTab({
                               {o.branch || "WWW"}
                             </td>
                             <td className="px-4 py-2.5 text-xs text-muted-foreground whitespace-nowrap">
-                              {new Date(o.createdAt).toLocaleDateString(
-                                "es-MX",
-                              )}{" "}
-                              {new Date(o.createdAt).toLocaleTimeString(
-                                "es-MX",
-                                {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                },
-                              )}
+                              {formatMXTime(o.createdAt)}
                             </td>
                             <td className="px-4 py-2.5 text-xs">
                               {payMethodLabel(o.paymentInfo?.id ?? "")}
@@ -1033,7 +1041,7 @@ function FinanzasTab({ data }: { data: any }) {
                     className="border-t border-muted hover:bg-muted/20"
                   >
                     <td className="px-4 py-2.5 text-xs text-muted-foreground whitespace-nowrap">
-                      {new Date(e.date).toLocaleDateString("es-MX")}
+                      {formatMXTime(e.date, { date: true, time: false })}
                     </td>
                     <td className="px-4 py-2.5">
                       <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-black">
@@ -1113,7 +1121,7 @@ function InventarioTab({ data }: { data: any }) {
             </span>,
             r.totalUnits,
             fmt(r.totalCost),
-            new Date(r.createdAt).toLocaleDateString("es-MX"),
+            formatMXTime(r.createdAt, { date: true, time: false }),
           ])}
         />
       </Section>

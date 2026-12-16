@@ -24,6 +24,7 @@ function generateAuditHtmlReport(params: AuditReportParams): string {
   const monthYear = new Date(stats.monthYear).toLocaleString("es-MX", {
     month: "long",
     year: "numeric",
+    timeZone: "America/Mexico_City",
   });
 
   let html = `<!DOCTYPE html>
@@ -177,7 +178,7 @@ function generateAuditHtmlReport(params: AuditReportParams): string {
 
     products.forEach((product) => {
       const lastAudited = product.lastAudited
-        ? new Date(product.lastAudited).toLocaleDateString("es-MX")
+        ? new Date(product.lastAudited).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })
         : "Nunca";
       html += `
           <tr>
@@ -208,6 +209,7 @@ function generateAuditHtmlReport(params: AuditReportParams): string {
             day: "numeric",
             hour: "2-digit",
             minute: "2-digit",
+            timeZone: "America/Mexico_City",
           },
         )}<br>
         Este es un mensaje automático. Por favor no responda a este correo.

@@ -186,7 +186,7 @@ const fmtDate = (d: string) =>
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-    timeZone: "UTC",
+    timeZone: "America/Mexico_City",
   });
 
 const payLabel = (ref?: string) => {
@@ -396,7 +396,7 @@ export default function POSCardexPage() {
         <div class="header-info" style="margin-bottom: 15px;"><strong>${selectedProduct.title}</strong></div>
         ${selectedProduct.brand ? `<div class="header-info">Cert: ${selectedProduct.brand}</div>` : ""}
         ${selectedProduct.ASIN ? `<div class="header-info">ASIN: ${selectedProduct.ASIN}</div>` : ""}
-        <div class="date-range"><strong>Período:</strong> ${startDate ? new Date(startDate).toLocaleDateString("es-MX") : "Inicio"} al ${endDate ? new Date(endDate).toLocaleDateString("es-MX") : "Fin"}</div>
+        <div class="date-range"><strong>Período:</strong> ${startDate ? new Date(startDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" }) : "Inicio"} al ${endDate ? new Date(endDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" }) : "Fin"}</div>
 
         <div class="kpi-container">
           <div class="kpi-card">
@@ -457,7 +457,7 @@ export default function POSCardexPage() {
         </table>
 
         <div class="footer">
-          Reporte generado el ${new Date().toLocaleString("es-MX")}
+          Reporte generado el ${new Date().toLocaleString("es-MX", { timeZone: "America/Mexico_City" })}
         </div>
       </body>
       </html>

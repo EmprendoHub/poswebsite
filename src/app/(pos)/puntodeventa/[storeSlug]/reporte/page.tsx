@@ -51,6 +51,23 @@ function getPayMethodLabel(method: string): string {
   return method;
 }
 
+// Format UTC date to Mexico City timezone
+const formatMXTime = (date: Date | string, options?: { time?: boolean; date?: boolean }) => {
+  const dateObj = typeof date === "string" ? new Date(date) : date;
+  const timeZone = "America/Mexico_City";
+  const defaults = { date: true, time: true };
+  const opts = { ...defaults, ...options };
+  
+  if (opts.date && opts.time) {
+    return dateObj.toLocaleString("es-MX", { timeZone });
+  } else if (opts.date) {
+    return dateObj.toLocaleDateString("es-MX", { timeZone });
+  } else if (opts.time) {
+    return dateObj.toLocaleTimeString("es-MX", { timeZone, hour: "2-digit", minute: "2-digit" });
+  }
+  return "";
+};
+
 function parseCancelledBy(comment?: string): string | null {
   if (!comment) return null;
   const match = comment.match(/Cancelado por:\s*([^(]+)/);
@@ -186,7 +203,7 @@ function ReprintModal({
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-    timeZone: "UTC",
+    timeZone: "America/Mexico_City",
   });
 
   const transRef = order.paymentInfo?.id ?? "";
@@ -437,7 +454,7 @@ function OrderDetailModal({
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-    timeZone: "UTC",
+    timeZone: "America/Mexico_City",
   });
 
   return (
@@ -888,6 +905,7 @@ export default function POSReportPage() {
                       year: "numeric",
                       month: "long",
                       day: "numeric",
+                      timeZone: "America/Mexico_City",
                     },
                   )}
                 </>
@@ -896,13 +914,14 @@ export default function POSReportPage() {
                   Ventas del{" "}
                   {new Date(selectedDate + "T12:00:00").toLocaleDateString(
                     "es-MX",
-                    { year: "numeric", month: "long", day: "numeric" },
+                    { year: "numeric", month: "long", day: "numeric", timeZone: "America/Mexico_City" },
                   )}{" "}
                   al{" "}
                   {new Date(endDate + "T12:00:00").toLocaleDateString("es-MX", {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
+                    timeZone: "America/Mexico_City",
                   })}
                 </>
               )}
@@ -1029,14 +1048,7 @@ export default function POSReportPage() {
                             )}
                           </td>
                           <td className="px-4 py-3 text-xs text-muted-foreground">
-                            {new Date(order.createdAt).toLocaleTimeString(
-                              "es-MX",
-                              {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                                timeZone: "UTC",
-                              },
-                            )}
+                            {formatMXTime(order.createdAt, { time: true, date: false })}
                           </td>
                           <td className="px-4 py-3 text-center">
                             <div className="flex items-center justify-center gap-1">

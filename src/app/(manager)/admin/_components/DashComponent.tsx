@@ -34,6 +34,18 @@ interface WeeklyDataItem {
 const fmt = (n: number) =>
   "$" + Number(n || 0).toLocaleString("es-MX", { minimumFractionDigits: 0 });
 
+// Format UTC date to Mexico City timezone
+const formatMXDate = (date: Date | string) => {
+  const dateObj = typeof date === "string" ? new Date(date) : date;
+  return dateObj.toLocaleDateString("es-MX", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Mexico_City",
+  });
+};
+
 function delta(current: number, previous: number) {
   if (!previous) return null;
   const pct = ((current - previous) / previous) * 100;
@@ -169,12 +181,7 @@ const DashComponent = () => {
         <div>
           <h1 className="text-2xl font-bold font-EB_Garamond">Tablero</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {new Date().toLocaleDateString("es-MX", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
+            {formatMXDate(new Date())}
           </p>
         </div>
         <Link

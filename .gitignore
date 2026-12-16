@@ -34,3 +34,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+src/app/api/reports/debug/date-analysis/route.ts
+.gitignore
+ANALYSIS_REPORT.md
+00_START_HERE.md
+AFFECTED_REPORTING_ENDPOINTS.md
+DIAGNOSTICS_GUIDE.md
+FINAL_ROOT_CAUSE_ANALYSIS.md
+NEXT_STEPS.md
+REMEDIATION_PLAN.md
+ROOT_CAUSE_CONFIRMED.md
+SYSTEM_ARCHITECTURE_MAP.md
+TIMEZONE_COVERAGE_VERIFICATION.md
+TIMEZONE_DISPLAY_FIX.md
+TIMEZONE_FIX_COMPLETE.md
+TIMEZONE_ISSUE_ROOT_CAUSE.md
+src/app/api/reports/debug/payment-formats/route.ts
+src/app/api/reports/debug/compare-sources/route.ts
