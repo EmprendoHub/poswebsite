@@ -106,6 +106,11 @@ const DashComponent = () => {
   const monthlyTotal = ventas?.monthRevenue ?? 0;
   const yearlyTotal = ventas?.yearRevenue ?? 0;
 
+  // Extract discount data
+  const totalDiscounts = ventas?.totalDiscounts ?? 0;
+  const ordersWithDiscounts = ventas?.ordersWithDiscounts ?? 0;
+  const totalBeforeDiscounts = ventas?.totalBeforeDiscounts ?? 0;
+
   // Comparison values (these would need to be calculated in API if needed)
   const yesterdayTotal = 0;
   const lastWeekTotal = 0;
@@ -228,6 +233,44 @@ const DashComponent = () => {
           icon={<MdAttachMoney size={22} />}
         />
       </div>
+
+      {/* ── Discount Summary (if applicable) ──────────────────────────── */}
+      {totalDiscounts > 0 && (
+        <div className="bg-card border border-muted rounded-2xl p-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                💎 Valor Original
+              </p>
+              <p className="text-xl font-bold mt-1 text-foreground">
+                <FormattedPrice amount={totalBeforeDiscounts} />
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                🎁 Descuentos Aplicados
+              </p>
+              <p className="text-xl font-bold mt-1 text-orange-600">
+                <FormattedPrice amount={totalDiscounts} />
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {ordersWithDiscounts} pedidos con descuento
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                💰 Ventas Netas
+              </p>
+              <p className="text-xl font-bold mt-1 text-green-600">
+                <FormattedPrice amount={dailyTotal} />
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {((totalDiscounts / totalBeforeDiscounts) * 100).toFixed(1)}% descuento promedio
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Count + ops cards ──────────────────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">

@@ -229,8 +229,37 @@ export async function GET(req: Request) {
                   ],
                 },
               },
+              totalDiscounts: {
+                $sum: {
+                  $cond: [
+                    { $isNumber: "$discountAmount" },
+                    "$discountAmount",
+                    0,
+                  ],
+                },
+              },
+              totalBeforeDiscounts: {
+                $sum: {
+                  $cond: [
+                    { $isNumber: "$originalTotal" },
+                    "$originalTotal",
+                    {
+                      $cond: [
+                        { $isNumber: "$paymentInfo.amountPaid" },
+                        "$paymentInfo.amountPaid",
+                        0,
+                      ],
+                    },
+                  ],
+                },
+              },
               totalOrders: { $sum: 1 },
               totalItems: { $sum: { $size: "$orderItems" } },
+              ordersWithDiscounts: {
+                $sum: {
+                  $cond: [{ $gt: ["$discountAmount", 0] }, 1, 0],
+                },
+              },
             },
           },
         ]);
@@ -244,8 +273,11 @@ export async function GET(req: Request) {
 
           venSummary = {
             totalRevenue: 0,
+            totalDiscounts: 0,
+            totalBeforeDiscounts: 0,
             totalOrders: orderCount,
             totalItems: 0,
+            ordersWithDiscounts: 0,
           };
         }
       } catch (aggErr: any) {
@@ -463,7 +495,7 @@ export async function GET(req: Request) {
       // Split MIXTO cash vs terminal components from orderList
       const _parseMixto = (id: string) => ({
         cash: +(id.match(/CASH:([\.\d]+)/)?.[1] ?? 0),
-        card: +(id.match(/CARD:([\.\d]+)/)?.[1] ?? 0),
+        card: +(id.match(/(?:CARD|TARJETA):([\.\d]+)/)?.[1] ?? 0),
       });
       let revenueEfectivo = 0;
       let revenueTerminal = 0;
@@ -515,7 +547,7 @@ export async function GET(req: Request) {
       revenueEfectivo = Math.round(revenueEfectivo * 100) / 100;
       revenueTerminal = Math.round(revenueTerminal * 100) / 100;
 
-      // Calculate period-specific revenues for dashboard
+      // Calculate period-specific revenues for dashboard (with discounts)
       const calculatePeriodRevenue = async (matchCriteria: any) => {
         try {
           const results = await Order.aggregate([
@@ -532,13 +564,23 @@ export async function GET(req: Request) {
                     ],
                   },
                 },
+                totalDiscounts: {
+                  $sum: {
+                    $cond: [
+                      { $isNumber: "$discountAmount" },
+                      "$discountAmount",
+                      0,
+                    ],
+                  },
+                },
               },
             },
           ]);
-          return results[0]?.totalRevenue ?? 0;
+          const data = results[0] || { totalRevenue: 0, totalDiscounts: 0 };
+          return { revenue: data.totalRevenue, discounts: data.totalDiscounts };
         } catch (err) {
           console.error("Error calculating period revenue:", err);
-          return 0;
+          return { revenue: 0, discounts: 0 };
         }
       };
 
@@ -570,14 +612,21 @@ export async function GET(req: Request) {
 
       result.ventas = {
         totalRevenue: venSummary?.totalRevenue ?? 0,
+        totalDiscounts: venSummary?.totalDiscounts ?? 0,
+        totalBeforeDiscounts: venSummary?.totalBeforeDiscounts ?? 0,
+        ordersWithDiscounts: venSummary?.ordersWithDiscounts ?? 0,
         totalOrders: venSummary?.totalOrders ?? 0,
         totalItems: venSummary?.totalItems ?? 0,
         revenueEfectivo,
         revenueTerminal,
-        todayRevenue,
-        weekRevenue,
-        monthRevenue,
-        yearRevenue,
+        todayRevenue: todayRevenue.revenue,
+        todayDiscounts: todayRevenue.discounts,
+        weekRevenue: weekRevenue.revenue,
+        weekDiscounts: weekRevenue.discounts,
+        monthRevenue: monthRevenue.revenue,
+        monthDiscounts: monthRevenue.discounts,
+        yearRevenue: yearRevenue.revenue,
+        yearDiscounts: yearRevenue.discounts,
         byStatus,
         byBranch,
         byPayMethod,

@@ -526,10 +526,17 @@ function VentasTab({
     <div className="space-y-8">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <Kpi
-          label="Ingresos Totales"
+          label="Ingresos Netos"
           value={fmt(data.totalRevenue)}
           color="text-green-600"
         />
+        {data.totalDiscounts > 0 && (
+          <Kpi
+            label="🎁 Descuentos"
+            value={fmt(data.totalDiscounts)}
+            color="text-orange-600"
+          />
+        )}
         <Kpi
           label="💵 Efectivo"
           value={fmt(data.revenueEfectivo ?? 0)}
@@ -543,6 +550,32 @@ function VentasTab({
         <Kpi label="Pedidos" value={data.totalOrders} />
         <Kpi label="Artículos" value={data.totalItems} />
       </div>
+
+      {/* Discount Summary if applicable */}
+      {data.totalDiscounts > 0 && (
+        <div className="bg-card border border-muted rounded-2xl p-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">Valor Original</p>
+              <p className="text-lg font-bold text-foreground">{fmt(data.totalBeforeDiscounts)}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">Descuentos Totales</p>
+              <p className="text-lg font-bold text-orange-600">{fmt(data.totalDiscounts)}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">Pedidos con Descuento</p>
+              <p className="text-lg font-bold text-blue-600">{data.ordersWithDiscounts}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">% Descuento Promedio</p>
+              <p className="text-lg font-bold text-purple-600">
+                {((data.totalDiscounts / data.totalBeforeDiscounts) * 100).toFixed(2)}%
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* <Section title="Por Método de Pago">

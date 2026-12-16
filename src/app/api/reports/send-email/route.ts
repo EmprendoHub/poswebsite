@@ -138,8 +138,19 @@ export async function POST(req: Request) {
         $group: {
           _id: null,
           totalRevenue: { $sum: "$paymentInfo.amountPaid" },
+          totalDiscounts: { $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, "$discountAmount", 0] } },
+          totalBeforeDiscounts: {
+            $sum: {
+              $cond: [
+                { $gt: ["$originalTotal", 0] },
+                "$originalTotal",
+                "$paymentInfo.amountPaid"
+              ]
+            }
+          },
           totalOrders: { $sum: 1 },
           totalIVA: { $sum: "$paymentInfo.taxPaid" },
+          ordersWithDiscounts: { $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, 1, 0] } },
         },
       },
     ]);
@@ -357,8 +368,11 @@ export async function POST(req: Request) {
     <!-- Summary KPIs -->
     ${sectionTitle("Resumen General")}
     <table style="width:100%;border-collapse:collapse;border-radius:8px;overflow:hidden;border:1px solid #eee;">
-      ${kpiRow("💰 Ventas Totales", fmtMXN(totalRevenue), "#16a34a")}
+      ${kpiRow("💰 Ventas Netas (después descuentos)", fmtMXN(totalRevenue), "#16a34a")}
+      ${venSummary?.totalDiscounts > 0 ? kpiRow("🎁 Descuentos Aplicados", fmtMXN(venSummary.totalDiscounts), "#f59e0b") : ""}
+      ${venSummary?.totalBeforeDiscounts > 0 ? kpiRow("📈 Valor Original (antes descuentos)", fmtMXN(venSummary.totalBeforeDiscounts), "#6b7280") : ""}
       ${kpiRow("🧾 Pedidos", totalOrders.toString())}
+      ${venSummary?.ordersWithDiscounts > 0 ? kpiRow("🏷️  Pedidos con Descuento", venSummary.ordersWithDiscounts.toString(), "#f59e0b") : ""}
       ${kpiRow("📊 IVA Recaudado (16%)", fmtMXN(totalIVA), "#2563eb")}
       ${isMonthly ? kpiRow("💸 Gastos Operativos", fmtMXN(totalExpenses), "#dc2626") : ""}
       ${isMonthly ? kpiRow("👥 Nómina (período)", fmtMXN(totalPayroll), "#d97706") : ""}

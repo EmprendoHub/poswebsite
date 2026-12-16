@@ -100,10 +100,19 @@ export default function FinanzasDashboard() {
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
             <SummaryCard
               icon={<MdAttachMoney size={22} className="text-green-500" />}
-              label="Ingresos"
+              label="Ingresos Netos"
               value={data?.totalRevenue ?? 0}
               color="text-green-600"
             />
+            {data?.totalDiscounts > 0 && (
+              <SummaryCard
+                icon={<MdAttachMoney size={22} className="text-orange-500" />}
+                label="Descuentos Aplicados"
+                value={data?.totalDiscounts ?? 0}
+                color="text-orange-600"
+                subtitle={`${data?.ordersWithDiscounts ?? 0} pedidos con descuento`}
+              />
+            )}
             <SummaryCard
               icon={<MdShoppingCart size={22} className="text-purple-500" />}
               label="Costo de Venta"

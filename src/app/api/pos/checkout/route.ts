@@ -52,6 +52,9 @@ export async function POST(req: Request) {
     transactionRef,
     total,
     requestId,
+    discountAmount,
+    discountPercent,
+    discountReason,
   } = body;
 
   const posRequestId =
@@ -170,6 +173,15 @@ export async function POST(req: Request) {
             orderStatus,
             createdAt: new Date(),
             updatedAt: new Date(),
+            // Store discount information if provided
+            ...(discountAmount !== undefined && discountAmount > 0
+              ? {
+                  discountAmount: Number(discountAmount),
+                  discountPercent: Number(discountPercent) || 0,
+                  discountReason: discountReason || "MANUAL",
+                  originalTotal: Number(amountPaid) + Number(discountAmount),
+                }
+              : {}),
           },
         ],
         { session: mongoSession },

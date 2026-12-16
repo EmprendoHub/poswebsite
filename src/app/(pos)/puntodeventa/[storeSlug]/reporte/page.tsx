@@ -86,7 +86,7 @@ function parseMixtoAmounts(
 ): { cash: number; card: number; cardRef: string } | null {
   if (!ref.startsWith("MIXTO")) return null;
   const cashMatch = ref.match(/CASH:([\d.]+)/);
-  const cardMatch = ref.match(/CARD:([\d.]+)/);
+  const cardMatch = ref.match(/(?:CARD|TARJETA):([\d.]+)/);
   const refMatch = ref.match(/REF:([^-]+)/);
   return {
     cash: cashMatch ? Number(cashMatch[1]) : 0,

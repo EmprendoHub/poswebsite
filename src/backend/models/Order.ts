@@ -52,6 +52,11 @@ interface OrderDocument extends Document {
   user?: mongoose.Types.ObjectId;
   customer: mongoose.Types.ObjectId;
   cancelledAt?: Date;
+  // Discount tracking fields
+  discountAmount?: number; // Dollar amount discounted
+  discountPercent?: number; // Percentage discounted
+  discountReason?: string; // Why discount was applied (e.g., "employee", "senior", "bulk", "loyalty", "BACKFILL")
+  originalTotal?: number; // What order should have cost without discount
 }
 
 const OrderSchema = new Schema<OrderDocument>({
@@ -224,9 +229,21 @@ const OrderSchema = new Schema<OrderDocument>({
     require: true,
     ref: "Customer",
   },
+  discountAmount: {
+    type: Number,
+    default: 0,
+  },
+  discountPercent: {
+    type: Number,
+    default: 0,
+  },
+  discountReason: {
+    type: String,
+  },
+  originalTotal: {
+    type: Number,
+  },
 });
-
-// Add indexes for user.phone and user.email
 OrderSchema.index({ "user.phone": 1 });
 OrderSchema.index({ "user.email": 1 });
 OrderSchema.index({ "user.name": 1 });

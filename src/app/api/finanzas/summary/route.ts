@@ -74,7 +74,23 @@ export async function GET(req: Request) {
           },
         },
       },
-      { $group: { _id: null, total: { $sum: "$paymentInfo.amountPaid" } } },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: "$paymentInfo.amountPaid" },
+          totalDiscounts: { $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, "$discountAmount", 0] } },
+          totalBeforeDiscounts: {
+            $sum: {
+              $cond: [
+                { $gt: ["$originalTotal", 0] },
+                "$originalTotal",
+                "$paymentInfo.amountPaid"
+              ]
+            }
+          },
+          ordersWithDiscounts: { $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, 1, 0] } }
+        }
+      }
     ]);
 
     // COGS: sum of unitCost × quantity from completed "receive" work orders
@@ -140,6 +156,9 @@ export async function GET(req: Request) {
       totalOtrosGastos,
       totalPayroll: payAgg?.total ?? 0,
       totalRevenue: revAgg?.total ?? 0,
+      totalDiscounts: revAgg?.totalDiscounts ?? 0,
+      totalBeforeDiscounts: revAgg?.totalBeforeDiscounts ?? 0,
+      ordersWithDiscounts: revAgg?.ordersWithDiscounts ?? 0,
       totalCOGS: cogsAgg?.total ?? 0,
       expensesByCategory,
       monthlyExpenses,

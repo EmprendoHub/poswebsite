@@ -51,3 +51,12 @@ TIMEZONE_FIX_COMPLETE.md
 TIMEZONE_ISSUE_ROOT_CAUSE.md
 src/app/api/reports/debug/payment-formats/route.ts
 src/app/api/reports/debug/compare-sources/route.ts
+migrations/backfill-historical-timestamps.js
+migrations/rollback-timestamp-migration.js
+migrations/verify-timestamp-migration.js
+DISCOUNT_ROOT_CAUSE.md
+migrations/analyze-discount-discrepancies.js
+migrations/diagnose-financials.js
+migrations/backfill-discounts.js
+.gitignore
+TERMINAL_DISCREPANCY_FIX.md

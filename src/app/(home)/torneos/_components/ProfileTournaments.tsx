@@ -296,8 +296,6 @@ const ProfileTournaments = ({
                       timeZone: "America/Mexico_City",
                     },
                   )}
-                    },
-                  )}
                 </p>
               </div>
             </div>
