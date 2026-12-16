@@ -139,7 +139,9 @@ export async function POST(req: Request) {
             cardAmount = Number(order.amountPaid);
           } else if (order.payMethod === "MIXTO") {
             const cashMatch = order.transactionRef?.match(/CASH:([\d.]+)/);
-            const cardMatch = order.transactionRef?.match(/(?:CARD|TARJETA):([\d.]+)/);
+            const cardMatch = order.transactionRef?.match(
+              /(?:CARD|TARJETA):([\d.]+)/,
+            );
             cashAmount = cashMatch ? Number(cashMatch[1]) : 0;
             cardAmount = cardMatch ? Number(cardMatch[1]) : 0;
           }

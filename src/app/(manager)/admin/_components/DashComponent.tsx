@@ -265,7 +265,8 @@ const DashComponent = () => {
                 <FormattedPrice amount={dailyTotal} />
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                {((totalDiscounts / totalBeforeDiscounts) * 100).toFixed(1)}% descuento promedio
+                {((totalDiscounts / totalBeforeDiscounts) * 100).toFixed(1)}%
+                descuento promedio
               </p>
             </div>
           </div>

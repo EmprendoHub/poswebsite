@@ -78,19 +78,25 @@ export async function GET(req: Request) {
         $group: {
           _id: null,
           total: { $sum: "$paymentInfo.amountPaid" },
-          totalDiscounts: { $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, "$discountAmount", 0] } },
+          totalDiscounts: {
+            $sum: {
+              $cond: [{ $gt: ["$discountAmount", 0] }, "$discountAmount", 0],
+            },
+          },
           totalBeforeDiscounts: {
             $sum: {
               $cond: [
                 { $gt: ["$originalTotal", 0] },
                 "$originalTotal",
-                "$paymentInfo.amountPaid"
-              ]
-            }
+                "$paymentInfo.amountPaid",
+              ],
+            },
           },
-          ordersWithDiscounts: { $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, 1, 0] } }
-        }
-      }
+          ordersWithDiscounts: {
+            $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, 1, 0] },
+          },
+        },
+      },
     ]);
 
     // COGS: sum of unitCost × quantity from completed "receive" work orders

@@ -138,19 +138,25 @@ export async function POST(req: Request) {
         $group: {
           _id: null,
           totalRevenue: { $sum: "$paymentInfo.amountPaid" },
-          totalDiscounts: { $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, "$discountAmount", 0] } },
+          totalDiscounts: {
+            $sum: {
+              $cond: [{ $gt: ["$discountAmount", 0] }, "$discountAmount", 0],
+            },
+          },
           totalBeforeDiscounts: {
             $sum: {
               $cond: [
                 { $gt: ["$originalTotal", 0] },
                 "$originalTotal",
-                "$paymentInfo.amountPaid"
-              ]
-            }
+                "$paymentInfo.amountPaid",
+              ],
+            },
           },
           totalOrders: { $sum: 1 },
           totalIVA: { $sum: "$paymentInfo.taxPaid" },
-          ordersWithDiscounts: { $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, 1, 0] } },
+          ordersWithDiscounts: {
+            $sum: { $cond: [{ $gt: ["$discountAmount", 0] }, 1, 0] },
+          },
         },
       },
     ]);

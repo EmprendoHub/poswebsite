@@ -197,7 +197,9 @@ const ProfileTournaments = ({
                 {/* Earned Date */}
                 <p className="text-xs text-zinc-500">
                   Obtenida el{" "}
-                  {new Date(badge.earnedDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}
+                  {new Date(badge.earnedDate).toLocaleDateString("es-MX", {
+                    timeZone: "America/Mexico_City",
+                  })}
                 </p>
 
                 {/* View Details Button */}
