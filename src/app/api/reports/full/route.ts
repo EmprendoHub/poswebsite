@@ -46,7 +46,7 @@ export async function GET(req: Request) {
       // Use ISO string to avoid timezone ambiguity, then adjust for Mexico City offset
       const isoString = `${s}T00:00:00.000Z`; // Treat as UTC first
       const dateUTC = new Date(isoString);
-      
+
       // Mexico City timezone is UTC-6 (CST, used in December) or UTC-5 (CDT, used in summer)
       // We detect which one by checking if DST is in effect for that date
       const testDate = new Date(y, m - 1, d);
@@ -54,7 +54,7 @@ export async function GET(req: Request) {
       // For now, use UTC-6 (CST) as it's the standard, adjust if DST period detected
       const isCDT = m >= 4 && m <= 10; // Approximate CDT period
       const mexicoOffsetMinutes = isCDT ? -5 * 60 : -6 * 60; // Convert to minutes
-      
+
       // Adjust: if input "2026-12-21" means midnight in Mexico City,
       // that's 06:00 UTC on 2026-12-21
       // So UTC equivalent = input date + 6 hours
