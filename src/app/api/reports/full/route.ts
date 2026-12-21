@@ -208,19 +208,19 @@ export async function GET(req: Request) {
     const weekYear = parseInt(weekPartsObj.year);
     const weekMonth = parseInt(weekPartsObj.month) - 1;
     const weekDay = parseInt(weekPartsObj.day);
-    const weekdayName = weekPartsObj.weekday;
+    const weekdayName = weekPartsObj.weekday as string;
 
     // Calculate days since Sunday (0 = Sunday, 1 = Monday, etc.)
-    const daysSinceSunday =
-      {
-        Sunday: 0,
-        Monday: 1,
-        Tuesday: 2,
-        Wednesday: 3,
-        Thursday: 4,
-        Friday: 5,
-        Saturday: 6,
-      }[weekdayName] || 0;
+    const daysSinceSundayMap: Record<string, number> = {
+      Sunday: 0,
+      Monday: 1,
+      Tuesday: 2,
+      Wednesday: 3,
+      Thursday: 4,
+      Friday: 5,
+      Saturday: 6,
+    };
+    const daysSinceSunday = daysSinceSundayMap[weekdayName] || 0;
 
     const weekStart = new Date(
       Date.UTC(weekYear, weekMonth, weekDay - daysSinceSunday, 0, 0, 0, 0),
