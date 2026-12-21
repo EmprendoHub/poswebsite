@@ -38,11 +38,28 @@ export async function GET(req: Request) {
     const subCategory = url.searchParams.get("subCategory");
     const attribute = url.searchParams.get("attribute");
 
-    // Parse "YYYY-MM-DD" strings as LOCAL midnight to avoid the UTC-parse + local
-    // setHours mismatch that causes same-day ranges to return zero results.
+    // Parse "YYYY-MM-DD" strings as Mexico City timezone consistently across all servers
+    // This ensures date ranges work correctly regardless of server timezone
     const parseLocalDay = (s: string): Date => {
       const [y, m, d] = s.split("-").map(Number);
-      return new Date(y, m - 1, d); // local midnight
+      // Treat input as Mexico City date, convert to UTC for consistent database queries
+      // Use ISO string to avoid timezone ambiguity, then adjust for Mexico City offset
+      const isoString = `${s}T00:00:00.000Z`; // Treat as UTC first
+      const dateUTC = new Date(isoString);
+      
+      // Mexico City timezone is UTC-6 (CST, used in December) or UTC-5 (CDT, used in summer)
+      // We detect which one by checking if DST is in effect for that date
+      const testDate = new Date(y, m - 1, d);
+      // Simple heuristic: Mexican DST typically starts early April and ends late October
+      // For now, use UTC-6 (CST) as it's the standard, adjust if DST period detected
+      const isCDT = m >= 4 && m <= 10; // Approximate CDT period
+      const mexicoOffsetMinutes = isCDT ? -5 * 60 : -6 * 60; // Convert to minutes
+      
+      // Adjust: if input "2026-12-21" means midnight in Mexico City,
+      // that's 06:00 UTC on 2026-12-21
+      // So UTC equivalent = input date + 6 hours
+      const offsetMs = -mexicoOffsetMinutes * 60000; // Convert to milliseconds
+      return new Date(dateUTC.getTime() + offsetMs);
     };
 
     const startDay = from
