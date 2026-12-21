@@ -38,6 +38,16 @@ export async function GET(req: Request) {
     const subCategory = url.searchParams.get("subCategory");
     const attribute = url.searchParams.get("attribute");
 
+    // DEBUG: Log incoming request parameters
+    console.log("🔍 [REPORTS API] Incoming request params:", {
+      from,
+      to,
+      storeId,
+      section,
+      serverTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      serverUtcDate: new Date().toISOString(),
+    });
+
     // Parse "YYYY-MM-DD" strings as Mexico City dates and convert to UTC
     // This ensures consistent filtering regardless of server timezone
     const parseLocalDay = (s: string): Date => {
@@ -249,6 +259,20 @@ export async function GET(req: Request) {
     const yearStart_Dashboard = new Date(Date.UTC(monthYear, 0, 1, 0, 0, 0, 0));
     const yearEnd = new Date(Date.UTC(monthYear, 11, 31, 23, 59, 59, 999));
 
+    // DEBUG: Log calculated date ranges
+    console.log("📅 [REPORTS API] Date ranges calculated:", {
+      inputFrom: from,
+      inputTo: to,
+      startUTC: start.toISOString(),
+      endUTC: end.toISOString(),
+      startLocal: new Intl.DateTimeFormat("es-MX", {
+        timeZone: "America/Mexico_City",
+      }).format(start),
+      endLocal: new Intl.DateTimeFormat("es-MX", {
+        timeZone: "America/Mexico_City",
+      }).format(end),
+    });
+
     const result: any = {};
 
     // Convert storeId to ObjectId if provided
@@ -315,6 +339,16 @@ export async function GET(req: Request) {
 
       // Count matching orders for debugging
       const orderCount = await Order.countDocuments(orderMatch);
+
+      // DEBUG: Log the query and results
+      console.log("💰 [VENTAS] Query filter:", {
+        createdAtGte: orderMatch.createdAt.$gte.toISOString(),
+        createdAtLte: orderMatch.createdAt.$lte.toISOString(),
+        orderStatus: orderMatch.orderStatus,
+        branchFilter,
+        hasProductFilter: !!filteredProductIds?.length,
+        matchingOrderCount: orderCount,
+      });
 
       // Build simplified aggregation match (used for ALL aggregations in this section)
       let matchingOrderIds: any[] = [];
@@ -755,6 +789,19 @@ export async function GET(req: Request) {
         dailyTrend,
         orderList,
       };
+
+      // DEBUG: Log final VENTAS result
+      console.log("✅ [VENTAS] Final result:", {
+        totalRevenue: result.ventas.totalRevenue,
+        totalOrders: result.ventas.totalOrders,
+        totalItems: result.ventas.totalItems,
+        todayRevenue: result.ventas.todayRevenue,
+        weekRevenue: result.ventas.weekRevenue,
+        monthRevenue: result.ventas.monthRevenue,
+        yearRevenue: result.ventas.yearRevenue,
+        revenueEfectivo: result.ventas.revenueEfectivo,
+        revenueTerminal: result.ventas.revenueTerminal,
+      });
     }
 
     // ── FINANZAS ──────────────────────────────────────────────────────────────
@@ -1087,6 +1134,20 @@ export async function GET(req: Request) {
         ivaOrders,
       };
     }
+
+    // DEBUG: Log complete response before sending
+    console.log("📊 [REPORTS API] Complete response summary:", {
+      hasVentas: !!result.ventas,
+      ventasRevenue: result.ventas?.totalRevenue ?? 0,
+      ventasOrders: result.ventas?.totalOrders ?? 0,
+      hasFinanzas: !!result.finanzas,
+      finanzasRevenue: result.finanzas?.totalRevForMargin ?? 0,
+      hasGastos: !!result.gastos,
+      gastosTotal: result.gastos?.total ?? 0,
+      hasImpuestos: !!result.impuestos,
+      impuestosCount: result.impuestos?.count ?? 0,
+      requestParams: { from, to, storeId, section },
+    });
 
     return NextResponse.json(result);
   } catch (error: any) {
