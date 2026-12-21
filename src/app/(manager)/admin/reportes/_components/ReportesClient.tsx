@@ -285,7 +285,9 @@ export default function ReportesClient() {
           WO_STATUS[r.status] ?? r.status,
           r.totalUnits,
           r.totalCost,
-          new Date(r.createdAt).toLocaleDateString("es-MX"),
+          new Date(r.createdAt).toLocaleDateString("es-MX", {
+            timeZone: "America/Mexico_City",
+          }),
         ]),
       );
     }
@@ -1866,7 +1868,9 @@ function ProductosTab({
               const item = order.orderItems?.[0];
               return [
                 order.orderNumber || "—",
-                new Date(order.createdAt).toLocaleDateString("es-MX"),
+                new Date(order.createdAt).toLocaleDateString("es-MX", {
+                  timeZone: "America/Mexico_City",
+                }),
                 item?.quantity || 0,
                 fmt(item?.price || 0),
                 fmt((item?.quantity || 0) * (item?.price || 0)),

@@ -360,7 +360,10 @@ export default function ProductDetailsPage() {
                     <div className="flex-1">
                       <p className="font-medium">{detail.catTitle}</p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(detail.updatedAt).toLocaleDateString("es-MX")}{" "}
+                        {new Date(detail.updatedAt).toLocaleDateString(
+                          "es-MX",
+                          { timeZone: "America/Mexico_City" },
+                        )}{" "}
                         • {productCounts[detail.catTitle] || 0}{" "}
                         {productCounts[detail.catTitle] === 1
                           ? "producto"

@@ -145,7 +145,9 @@ export default function ArqueoContent() {
 
     setLoading(true);
     try {
-      const response = await fetch(`/api/admin/arqueo/search?cutNumber=${corteNumber}`);
+      const response = await fetch(
+        `/api/admin/arqueo/search?cutNumber=${corteNumber}`,
+      );
       const data = await response.json();
 
       if (!data.success) {
@@ -188,7 +190,10 @@ export default function ArqueoContent() {
       },
       inStore: {
         efectivo: {
-          expectedAmount: corte.paymentMethods?.inStore?.efectivo || corte.totals?.cashSales || 0,
+          expectedAmount:
+            corte.paymentMethods?.inStore?.efectivo ||
+            corte.totals?.cashSales ||
+            0,
           receivedAmount: 0,
           discrepancy: 0,
           verified: false,
@@ -200,7 +205,10 @@ export default function ArqueoContent() {
           verified: false,
         },
         tarjeta: {
-          expectedAmount: corte.paymentMethods?.inStore?.tarjeta || corte.totals?.cardSales || 0,
+          expectedAmount:
+            corte.paymentMethods?.inStore?.tarjeta ||
+            corte.totals?.cardSales ||
+            0,
           receivedAmount: 0,
           discrepancy: 0,
           verified: false,
@@ -222,7 +230,8 @@ export default function ArqueoContent() {
       },
       redesSociales: {
         transferencia: {
-          expectedAmount: corte.paymentMethods?.redesSociales?.transferencia || 0,
+          expectedAmount:
+            corte.paymentMethods?.redesSociales?.transferencia || 0,
           receivedAmount: 0,
           discrepancy: 0,
           verified: false,
@@ -352,7 +361,9 @@ export default function ArqueoContent() {
 
       // Header
       doc.setFontSize(16);
-      doc.text("REPORTE DE ARQUEO", pageWidth / 2, yPosition, { align: "center" });
+      doc.text("REPORTE DE ARQUEO", pageWidth / 2, yPosition, {
+        align: "center",
+      });
 
       yPosition += 15;
       doc.setFontSize(10);
@@ -361,7 +372,7 @@ export default function ArqueoContent() {
       doc.text(`Sucursal: ${arqueoData.store.name}`, 20, yPosition);
       yPosition += 7;
       doc.text(
-        `Período: ${new Date(arqueoData.dateRange.startDate).toLocaleDateString("es-MX")} - ${new Date(arqueoData.dateRange.endDate).toLocaleDateString("es-MX")}`,
+        `Período: ${new Date(arqueoData.dateRange.startDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })} - ${new Date(arqueoData.dateRange.endDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}`,
         20,
         yPosition,
       );
@@ -372,7 +383,11 @@ export default function ArqueoContent() {
         yPosition,
       );
       yPosition += 7;
-      doc.text(`Fecha: ${new Date().toLocaleDateString("es-MX")}`, 20, yPosition);
+      doc.text(
+        `Fecha: ${new Date().toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}`,
+        20,
+        yPosition,
+      );
 
       yPosition += 12;
       doc.setFontSize(11);
@@ -481,8 +496,14 @@ export default function ArqueoContent() {
 
       const totalsData = [
         ["Concepto", "Monto"],
-        ["Total Esperado", `$${(arqueoData.inStore.efectivo.expectedAmount + arqueoData.inStore.transferencia.expectedAmount + arqueoData.inStore.tarjeta.expectedAmount + arqueoData.online.transferencia.expectedAmount + arqueoData.online.tarjeta.expectedAmount + arqueoData.redesSociales.transferencia.expectedAmount + arqueoData.redesSociales.tarjeta.expectedAmount).toFixed(2)}`],
-        ["Total Recibido", `$${(arqueoData.inStore.efectivo.receivedAmount + arqueoData.inStore.transferencia.receivedAmount + arqueoData.inStore.tarjeta.receivedAmount + arqueoData.online.transferencia.receivedAmount + arqueoData.online.tarjeta.receivedAmount + arqueoData.redesSociales.transferencia.receivedAmount + arqueoData.redesSociales.tarjeta.receivedAmount).toFixed(2)}`],
+        [
+          "Total Esperado",
+          `$${(arqueoData.inStore.efectivo.expectedAmount + arqueoData.inStore.transferencia.expectedAmount + arqueoData.inStore.tarjeta.expectedAmount + arqueoData.online.transferencia.expectedAmount + arqueoData.online.tarjeta.expectedAmount + arqueoData.redesSociales.transferencia.expectedAmount + arqueoData.redesSociales.tarjeta.expectedAmount).toFixed(2)}`,
+        ],
+        [
+          "Total Recibido",
+          `$${(arqueoData.inStore.efectivo.receivedAmount + arqueoData.inStore.transferencia.receivedAmount + arqueoData.inStore.tarjeta.receivedAmount + arqueoData.online.transferencia.receivedAmount + arqueoData.online.tarjeta.receivedAmount + arqueoData.redesSociales.transferencia.receivedAmount + arqueoData.redesSociales.tarjeta.receivedAmount).toFixed(2)}`,
+        ],
       ];
 
       (doc as any).autoTable({
@@ -502,7 +523,7 @@ export default function ArqueoContent() {
         doc.text(noteLines, 20, yPosition);
       }
 
-      const fileName = `Arqueo_${arqueoData.store.name}_${new Date().toLocaleDateString("es-MX").replace(/\//g, "-")}.pdf`;
+      const fileName = `Arqueo_${arqueoData.store.name}_${new Date().toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" }).replace(/\//g, "-")}.pdf`;
       doc.save(fileName);
 
       toast({
@@ -590,7 +611,9 @@ export default function ArqueoContent() {
     label: string;
   }) => {
     if (!arqueoData) return null;
-    const methodData = (arqueoData[category] as any)?.[method] as PaymentMethodData;
+    const methodData = (arqueoData[category] as any)?.[
+      method
+    ] as PaymentMethodData;
 
     if (!methodData) return null;
 
@@ -615,7 +638,12 @@ export default function ArqueoContent() {
             step="0.01"
             value={methodData.receivedAmount}
             onChange={(e) =>
-              updatePaymentMethod(category, method, "receivedAmount", e.target.value)
+              updatePaymentMethod(
+                category,
+                method,
+                "receivedAmount",
+                e.target.value,
+              )
             }
             className="w-full"
             disabled={methodData.verified}
@@ -661,7 +689,8 @@ export default function ArqueoContent() {
       <div>
         <h1 className="text-3xl font-bold mb-2">Revisión de Cortes</h1>
         <p className="text-muted-foreground">
-          Busca el corte de caja y verifica los montos recibidos de cada método de pago
+          Busca el corte de caja y verifica los montos recibidos de cada método
+          de pago
         </p>
       </div>
 
@@ -751,12 +780,14 @@ export default function ArqueoContent() {
               Cortes Recientes
               {searchStartDate &&
                 searchEndDate &&
-                ` (${new Date(searchStartDate).toLocaleDateString("es-MX")} - ${new Date(searchEndDate).toLocaleDateString("es-MX")})`}
+                ` (${new Date(searchStartDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })} - ${new Date(searchEndDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })})`}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
-              <p className="text-center text-muted-foreground py-8">Cargando...</p>
+              <p className="text-center text-muted-foreground py-8">
+                Cargando...
+              </p>
             ) : cortesList.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">
                 No se encontraron cortes
@@ -783,8 +814,15 @@ export default function ArqueoContent() {
                         </p>
                         <p>
                           <strong>Período:</strong>{" "}
-                          {new Date(corte.periodStart).toLocaleDateString("es-MX")} -{" "}
-                          {new Date(corte.periodEnd).toLocaleDateString("es-MX")}
+                          {new Date(corte.periodStart).toLocaleDateString(
+                            "es-MX",
+                            { timeZone: "America/Mexico_City" },
+                          )}{" "}
+                          -{" "}
+                          {new Date(corte.periodEnd).toLocaleDateString(
+                            "es-MX",
+                            { timeZone: "America/Mexico_City" },
+                          )}
                         </p>
                         <p>
                           <strong>Total Ventas:</strong> $
@@ -792,10 +830,14 @@ export default function ArqueoContent() {
                         </p>
                         <p>
                           <strong>Creado:</strong>{" "}
-                          {new Date(corte.createdAt).toLocaleDateString("es-MX", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {new Date(corte.createdAt).toLocaleDateString(
+                            "es-MX",
+                            {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              timeZone: "America/Mexico_City",
+                            },
+                          )}
                         </p>
                       </div>
                     </div>
@@ -816,11 +858,19 @@ export default function ArqueoContent() {
           <Card>
             <CardHeader>
               <CardTitle>
-                Arqueo de {arqueoData.store.name} - Corte #{corteData?.cutNumber}
+                Arqueo de {arqueoData.store.name} - Corte #
+                {corteData?.cutNumber}
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-2">
-                {new Date(arqueoData.dateRange.startDate).toLocaleDateString("es-MX")} -{" "}
-                {new Date(arqueoData.dateRange.endDate).toLocaleDateString("es-MX")}
+                {new Date(arqueoData.dateRange.startDate).toLocaleDateString(
+                  "es-MX",
+                  { timeZone: "America/Mexico_City" },
+                )}{" "}
+                -{" "}
+                {new Date(arqueoData.dateRange.endDate).toLocaleDateString(
+                  "es-MX",
+                  { timeZone: "America/Mexico_City" },
+                )}
               </p>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -879,7 +929,9 @@ export default function ArqueoContent() {
                 <div>
                   <h3 className="text-lg font-semibold mb-4">Gastos del Día</h3>
                   {arqueoData?.gastos.items.length === 0 ? (
-                    <p className="text-muted-foreground text-sm">No hay gastos registrados para este periodo.</p>
+                    <p className="text-muted-foreground text-sm">
+                      No hay gastos registrados para este periodo.
+                    </p>
                   ) : (
                     <div className="space-y-3">
                       {arqueoData?.gastos.items.map((item, index) => (
@@ -888,11 +940,14 @@ export default function ArqueoContent() {
                             <div className="flex-1">
                               <p className="font-medium">{item.description}</p>
                               <p className="text-sm text-muted-foreground">
-                                Categoría: {item.category} | Por: {item.createdBy}
+                                Categoría: {item.category} | Por:{" "}
+                                {item.createdBy}
                               </p>
                             </div>
                             <div className="flex items-center gap-3">
-                              <p className="font-semibold">${item.amount.toFixed(2)}</p>
+                              <p className="font-semibold">
+                                ${item.amount.toFixed(2)}
+                              </p>
                               <Checkbox
                                 checked={item.verified}
                                 onCheckedChange={(checked) =>
@@ -910,13 +965,18 @@ export default function ArqueoContent() {
 
                 <div className="grid grid-cols-3 gap-4 bg-muted p-4 rounded-lg">
                   <div>
-                    <Label className="text-muted-foreground text-xs">Total Esperado</Label>
+                    <Label className="text-muted-foreground text-xs">
+                      Total Esperado
+                    </Label>
                     <p className="text-xl font-bold">
                       ${arqueoData?.gastos.expectedTotal.toFixed(2)}
                     </p>
                   </div>
                   <div>
-                    <Label htmlFor="actualGastos" className="text-muted-foreground text-xs">
+                    <Label
+                      htmlFor="actualGastos"
+                      className="text-muted-foreground text-xs"
+                    >
                       Total Actual
                     </Label>
                     <Input
@@ -924,17 +984,23 @@ export default function ArqueoContent() {
                       type="number"
                       step="0.01"
                       value={arqueoData?.gastos.actualTotal || 0}
-                      onChange={(e) => updateGastos("actualTotal", e.target.value)}
+                      onChange={(e) =>
+                        updateGastos("actualTotal", e.target.value)
+                      }
                       className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label className="text-muted-foreground text-xs">Discrepancia</Label>
-                    <p className={`text-xl font-bold ${
-                      Math.abs(arqueoData?.gastos.discrepancy || 0) > 0.01
-                        ? "text-red-600"
-                        : "text-green-600"
-                    }`}>
+                    <Label className="text-muted-foreground text-xs">
+                      Discrepancia
+                    </Label>
+                    <p
+                      className={`text-xl font-bold ${
+                        Math.abs(arqueoData?.gastos.discrepancy || 0) > 0.01
+                          ? "text-red-600"
+                          : "text-green-600"
+                      }`}
+                    >
                       ${(arqueoData?.gastos.discrepancy || 0).toFixed(2)}
                     </p>
                   </div>
@@ -968,8 +1034,9 @@ export default function ArqueoContent() {
                           Alerta de Discrepancia
                         </p>
                         <p className="text-sm text-red-800 mt-1">
-                          Se ha detectado una discrepancia mayor al 1% en uno o más métodos de pago.
-                          Por favor revisa los montos antes de registrar el arqueo.
+                          Se ha detectado una discrepancia mayor al 1% en uno o
+                          más métodos de pago. Por favor revisa los montos antes
+                          de registrar el arqueo.
                         </p>
                       </div>
                     </div>

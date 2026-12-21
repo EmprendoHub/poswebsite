@@ -298,7 +298,7 @@ export async function POST(req: Request) {
     };
 
     const now = new Date();
-    const dateLabel = `${start.toLocaleDateString("es-MX")}${period !== "daily" ? " al " + end.toLocaleDateString("es-MX") : ""}`;
+    const dateLabel = `${start.toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}${period !== "daily" ? " al " + end.toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" }) : ""}`;
     const branchLabel =
       branches.length === 0
         ? "Todas las sucursales"

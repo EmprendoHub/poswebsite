@@ -122,7 +122,9 @@ export default function ArqueoHistoryContent() {
 
       // Header
       doc.setFontSize(16);
-      doc.text("REPORTE DE ARQUEO", pageWidth / 2, yPosition, { align: "center" });
+      doc.text("REPORTE DE ARQUEO", pageWidth / 2, yPosition, {
+        align: "center",
+      });
 
       yPosition += 15;
       doc.setFontSize(10);
@@ -131,7 +133,7 @@ export default function ArqueoHistoryContent() {
       doc.text(`Sucursal: ${arqueo.storeName}`, 20, yPosition);
       yPosition += 7;
       doc.text(
-        `Período: ${new Date(arqueo.dateRange.startDate).toLocaleDateString("es-MX")} - ${new Date(arqueo.dateRange.endDate).toLocaleDateString("es-MX")}`,
+        `Período: ${new Date(arqueo.dateRange.startDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })} - ${new Date(arqueo.dateRange.endDate).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" })}`,
         20,
         yPosition,
       );
@@ -140,6 +142,7 @@ export default function ArqueoHistoryContent() {
       yPosition += 7;
       doc.text(
         `Fecha: ${new Date(arqueo.createdAt).toLocaleDateString("es-MX", {
+          timeZone: "America/Mexico_City",
           hour: "2-digit",
           minute: "2-digit",
         })}`,
@@ -285,7 +288,7 @@ export default function ArqueoHistoryContent() {
       }
 
       // Save PDF
-      const fileName = `Arqueo_${arqueo.storeName}_${new Date(arqueo.date).toLocaleDateString("es-MX").replace(/\//g, "-")}.pdf`;
+      const fileName = `Arqueo_${arqueo.storeName}_${new Date(arqueo.date).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" }).replace(/\//g, "-")}.pdf`;
       doc.save(fileName);
 
       toast({
@@ -359,7 +362,11 @@ export default function ArqueoHistoryContent() {
               />
             </div>
             <div className="flex items-end">
-              <Button onClick={handleSearch} disabled={loading} className="w-full">
+              <Button
+                onClick={handleSearch}
+                disabled={loading}
+                className="w-full"
+              >
                 {loading ? "Buscando..." : "Buscar"}
               </Button>
             </div>
@@ -374,7 +381,9 @@ export default function ArqueoHistoryContent() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-center text-muted-foreground py-8">Cargando...</p>
+            <p className="text-center text-muted-foreground py-8">
+              Cargando...
+            </p>
           ) : arqueos.length === 0 ? (
             <p className="text-center text-muted-foreground py-8">
               No se encontraron arqueos
@@ -411,7 +420,8 @@ export default function ArqueoHistoryContent() {
                       </div>
                       <div className="text-right space-y-1">
                         <p className="font-semibold">
-                          Discrepancia: ${arqueo.totals.totalDiscrepancy.toFixed(2)}
+                          Discrepancia: $
+                          {arqueo.totals.totalDiscrepancy.toFixed(2)}
                         </p>
                         {hasAlert && (
                           <p className="text-xs font-bold text-red-600">
@@ -423,13 +433,17 @@ export default function ArqueoHistoryContent() {
 
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div>
-                        <p className="text-sm text-muted-foreground">Total Esperado</p>
+                        <p className="text-sm text-muted-foreground">
+                          Total Esperado
+                        </p>
                         <p className="font-semibold">
                           ${arqueo.totals.expectedTotal.toFixed(2)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Total Recibido</p>
+                        <p className="text-sm text-muted-foreground">
+                          Total Recibido
+                        </p>
                         <p className="font-semibold">
                           ${arqueo.totals.receivedTotal.toFixed(2)}
                         </p>
