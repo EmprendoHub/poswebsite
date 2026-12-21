@@ -112,13 +112,15 @@ export async function GET(req: Request) {
         })();
 
     const start = new Date(
-      startDay.getUTCFullYear(),
-      startDay.getUTCMonth(),
-      startDay.getUTCDate(),
-      0,
-      0,
-      0,
-      0,
+      Date.UTC(
+        startDay.getUTCFullYear(),
+        startDay.getUTCMonth(),
+        startDay.getUTCDate(),
+        0,
+        0,
+        0,
+        0,
+      ),
     );
 
     const endDay = to
@@ -139,13 +141,15 @@ export async function GET(req: Request) {
         })();
 
     const end = new Date(
-      endDay.getUTCFullYear(),
-      endDay.getUTCMonth(),
-      endDay.getUTCDate(),
-      23,
-      59,
-      59,
-      999,
+      Date.UTC(
+        endDay.getUTCFullYear(),
+        endDay.getUTCMonth(),
+        endDay.getUTCDate(),
+        23,
+        59,
+        59,
+        999,
+      ),
     );
 
     // For monthly trend: from Jan 1 of current year to selected "hasta" date
