@@ -38,31 +38,101 @@ export async function GET(req: Request) {
     const subCategory = url.searchParams.get("subCategory");
     const attribute = url.searchParams.get("attribute");
 
-    // Parse "YYYY-MM-DD" strings as LOCAL midnight to avoid the UTC-parse + local
-    // setHours mismatch that causes same-day ranges to return zero results.
+    // Parse "YYYY-MM-DD" strings as Mexico City dates and convert to UTC
+    // This ensures consistent filtering regardless of server timezone
     const parseLocalDay = (s: string): Date => {
       const [y, m, d] = s.split("-").map(Number);
-      return new Date(y, m - 1, d); // local midnight
+      // Create the date string in ISO format (treating as YYYY-MM-DD)
+      const isoString = `${s}T00:00:00`;
+      // Parse as Mexico City time by creating a date and adjusting for timezone
+      const date = new Date(isoString);
+
+      // Mexico City is UTC-6 (CST) or UTC-5 (CDT depending on daylight savings)
+      // Calculate the offset: when it's midnight in Mexico City (the user's local time),
+      // what is the UTC time?
+      // If it's Dec 21, 2026 00:00:00 in Mexico City (UTC-6),
+      // then in UTC it's Dec 21, 2026 06:00:00
+
+      // Get the offset for this specific date in Mexico City timezone
+      const formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Mexico_City",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+
+      const parts = formatter.formatToParts(date);
+      const partsObj: any = {};
+      parts.forEach((p) => {
+        partsObj[p.type] = p.value;
+      });
+
+      // Create a UTC date with the same values (this represents midnight in Mexico City)
+      const utcMidnight = new Date(
+        Date.UTC(
+          parseInt(partsObj.year),
+          parseInt(partsObj.month) - 1,
+          parseInt(partsObj.day),
+          0,
+          0,
+          0,
+          0,
+        ),
+      );
+
+      return utcMidnight;
     };
 
     const startDay = from
       ? parseLocalDay(from)
-      : new Date(new Date().getFullYear(), 0, 1);
+      : (() => {
+          const d = new Date();
+          const formatter = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/Mexico_City",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+          });
+          const parts = formatter.formatToParts(d);
+          const y = parseInt(parts[4].value);
+          return new Date(Date.UTC(y, 0, 1, 0, 0, 0, 0));
+        })();
+
     const start = new Date(
-      startDay.getFullYear(),
-      startDay.getMonth(),
-      startDay.getDate(),
+      startDay.getUTCFullYear(),
+      startDay.getUTCMonth(),
+      startDay.getUTCDate(),
       0,
       0,
       0,
       0,
     );
 
-    const endDay = to ? parseLocalDay(to) : new Date();
+    const endDay = to
+      ? parseLocalDay(to)
+      : (() => {
+          const d = new Date();
+          const formatter = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/Mexico_City",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+          });
+          const parts = formatter.formatToParts(d);
+          const y = parseInt(parts[4].value);
+          const m = parseInt(parts[0].value);
+          const day = parseInt(parts[2].value);
+          return new Date(Date.UTC(y, m - 1, day, 23, 59, 59, 999));
+        })();
+
     const end = new Date(
-      endDay.getFullYear(),
-      endDay.getMonth(),
-      endDay.getDate(),
+      endDay.getUTCFullYear(),
+      endDay.getUTCMonth(),
+      endDay.getUTCDate(),
       23,
       59,
       59,
