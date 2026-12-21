@@ -140,64 +140,114 @@ export async function GET(req: Request) {
     );
 
     // For monthly trend: from Jan 1 of current year to selected "hasta" date
-    const yearStart = new Date(new Date().getFullYear(), 0, 1);
-    const monthlyTrendStart = new Date(
-      yearStart.getFullYear(),
-      yearStart.getMonth(),
-      yearStart.getDate(),
-      0,
-      0,
-      0,
-      0,
-    );
+    // Use UTC to ensure consistent filtering on production servers
+    const yearStart = (() => {
+      const d = new Date();
+      const formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Mexico_City",
+        year: "numeric",
+      });
+      const y = parseInt(formatter.format(d));
+      return new Date(Date.UTC(y, 0, 1, 0, 0, 0, 0));
+    })();
+
+    const monthlyTrendStart = yearStart;
     const monthlyTrendEnd = end; // Use the same end date as the selected range
 
-    // Calculate date ranges for dashboard metrics
+    // Calculate date ranges for dashboard metrics (also in UTC)
     const now = new Date();
+    const todayFormatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Mexico_City",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const todayParts = todayFormatter.formatToParts(now);
+    const todayPartsObj: any = {};
+    todayParts.forEach((p) => {
+      todayPartsObj[p.type] = p.value;
+    });
+
     const todayStart = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate(),
-      0,
-      0,
-      0,
-      0,
+      Date.UTC(
+        parseInt(todayPartsObj.year),
+        parseInt(todayPartsObj.month) - 1,
+        parseInt(todayPartsObj.day),
+        0,
+        0,
+        0,
+        0,
+      ),
     );
     const todayEnd = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate(),
-      23,
-      59,
-      59,
-      999,
+      Date.UTC(
+        parseInt(todayPartsObj.year),
+        parseInt(todayPartsObj.month) - 1,
+        parseInt(todayPartsObj.day),
+        23,
+        59,
+        59,
+        999,
+      ),
     );
 
-    const weekStart = new Date(now);
-    weekStart.setDate(now.getDate() - now.getDay()); // Sunday of current week
-    weekStart.setHours(0, 0, 0, 0);
+    // For week calculation, we need the current date in Mexico City timezone
+    const weekFormatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Mexico_City",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      weekday: "long",
+    });
+    const weekParts = weekFormatter.formatToParts(now);
+    const weekPartsObj: any = {};
+    weekParts.forEach((p) => {
+      weekPartsObj[p.type] = p.value;
+    });
 
-    const monthStart = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      1,
-      0,
-      0,
-      0,
-      0,
+    const weekYear = parseInt(weekPartsObj.year);
+    const weekMonth = parseInt(weekPartsObj.month) - 1;
+    const weekDay = parseInt(weekPartsObj.day);
+    const weekdayName = weekPartsObj.weekday;
+
+    // Calculate days since Sunday (0 = Sunday, 1 = Monday, etc.)
+    const daysSinceSunday =
+      {
+        Sunday: 0,
+        Monday: 1,
+        Tuesday: 2,
+        Wednesday: 3,
+        Thursday: 4,
+        Friday: 5,
+        Saturday: 6,
+      }[weekdayName] || 0;
+
+    const weekStart = new Date(
+      Date.UTC(weekYear, weekMonth, weekDay - daysSinceSunday, 0, 0, 0, 0),
     );
+
+    // For month calculation
+    const monthFormatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Mexico_City",
+      year: "numeric",
+      month: "2-digit",
+    });
+    const monthParts = monthFormatter.formatToParts(now);
+    const monthPartsObj: any = {};
+    monthParts.forEach((p) => {
+      monthPartsObj[p.type] = p.value;
+    });
+
+    const monthYear = parseInt(monthPartsObj.year);
+    const monthNum = parseInt(monthPartsObj.month) - 1;
+
+    const monthStart = new Date(Date.UTC(monthYear, monthNum, 1, 0, 0, 0, 0));
     const monthEnd = new Date(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      0,
-      23,
-      59,
-      59,
-      999,
+      Date.UTC(monthYear, monthNum + 1, 0, 23, 59, 59, 999),
     );
 
-    const yearStart_Dashboard = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
-    const yearEnd = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
+    const yearStart_Dashboard = new Date(Date.UTC(monthYear, 0, 1, 0, 0, 0, 0));
+    const yearEnd = new Date(Date.UTC(monthYear, 11, 31, 23, 59, 59, 999));
 
     const result: any = {};
 
