@@ -116,132 +116,22 @@ export function cstDateTime() {
 }
 
 export function formatSpanishDate(inputDate) {
-  // Parse the input date string
-  const date = new Date(inputDate);
-  let cstOffset;
-  let cstDate;
-  if (process.env.NODE_ENV === "development") {
-    cstOffset = 6 * 60 * 60 * 1000; // CST is UTC-6
-    cstDate = new Date(date.getTime() + cstOffset);
-  } else if (process.env.NODE_ENV === "production") {
-    cstOffset = -6 * 60 * 60 * 1000; // CST is UTC-6
-    cstDate = new Date(date.getTime() - cstOffset);
-  }
-
-  // Define arrays for month names in Spanish and AM/PM labels
-  const monthNames = [
-    "enero",
-    "febrero",
-    "marzo",
-    "abril",
-    "mayo",
-    "junio",
-    "julio",
-    "agosto",
-    "septiembre",
-    "octubre",
-    "noviembre",
-    "diciembre",
-  ];
-  const periodLabels = ["AM", "PM"];
-
-  // Get the day, month, year, hours, and minutes from the adjusted date object
-  const day = cstDate.getDate();
-  const month = monthNames[cstDate.getMonth()];
-  const year = cstDate.getFullYear();
-  let hours = cstDate.getHours();
-  const minutes = String(cstDate.getMinutes()).padStart(2, "0");
-
-  // Determine the period label (AM/PM) based on the hour value
-  const period = hours < 12 ? 0 : 1;
-
-  // Convert hours to 12-hour format
-  hours = hours % 12 || 12;
-
-  // Construct the formatted string
-  const formattedDate = `${day} de ${month} de ${year} a las ${hours}:${minutes} ${periodLabels[period]}`;
-
-  return formattedDate;
+  // Use the centralized Mexico City date formatter
+  return formatMexicoCityDate(inputDate, { time: true, date: true });
 }
 
 export function formatCorteDate(inputDate) {
-  // Parse the input date string
-  const date = new Date(inputDate);
-  let cstOffset;
-  let cstDate;
-  if (process.env.NODE_ENV === "development") {
-    cstOffset = 6 * 60 * 60 * 1000; // CST is UTC-6
-    cstDate = new Date(date.getTime() + cstOffset);
-  } else if (process.env.NODE_ENV === "production") {
-    cstOffset = -6 * 60 * 60 * 1000; // CST is UTC-6
-    cstDate = new Date(date.getTime() - cstOffset);
-  }
-
-  // Define arrays for month names in Spanish and AM/PM labels
-  const monthNames = [
-    "enero",
-    "febrero",
-    "marzo",
-    "abril",
-    "mayo",
-    "junio",
-    "julio",
-    "agosto",
-    "septiembre",
-    "octubre",
-    "noviembre",
-    "diciembre",
-  ];
-
-  // Get the day, month, year, hours, and minutes from the adjusted date object
-  const day = cstDate.getDate();
-  const month = monthNames[cstDate.getMonth()];
-  const year = cstDate.getFullYear();
-
-  // Construct the formatted string
-  const formattedDate = `${day} de ${month} de ${year}`;
-
-  return formattedDate;
+  // Use the centralized Mexico City date formatter - date only
+  return formatMexicoCityDate(inputDate, { time: false, date: true });
 }
 
 export function formatSimpleDate(inputDate) {
-  // Parse the input date string
-  const date = new Date(inputDate);
-  let cstOffset;
-  let cstDate;
-  if (process.env.NODE_ENV === "development") {
-    cstOffset = 6 * 60 * 60 * 1000; // CST is UTC-6
-    cstDate = new Date(date.getTime() + cstOffset);
-  } else if (process.env.NODE_ENV === "production") {
-    cstOffset = -6 * 60 * 60 * 1000; // CST is UTC-6
-    cstDate = new Date(date.getTime() - cstOffset);
-  }
-
-  // Define arrays for month names in Spanish and AM/PM labels
-  const monthNames = [
-    "enero",
-    "febrero",
-    "marzo",
-    "abril",
-    "mayo",
-    "junio",
-    "julio",
-    "agosto",
-    "septiembre",
-    "octubre",
-    "noviembre",
-    "diciembre",
-  ];
-
-  // Get the day, month, year, hours, and minutes from the adjusted date object
-  const day = cstDate.getDate();
-  const month = monthNames[cstDate.getMonth()];
-  const year = cstDate.getFullYear();
-
-  // Construct the formatted string
-  const formattedDate = `${day}/${month.substring(0, 3)}/${year}`;
-
-  return formattedDate;
+  // Use the centralized Mexico City date formatter - date only, short format
+  return formatMexicoCityDate(inputDate, {
+    time: false,
+    date: true,
+    short: true,
+  });
 }
 
 export function cstDateTimeClient() {
@@ -251,45 +141,20 @@ export function cstDateTimeClient() {
   return date;
 }
 export function formatDate(dateTimeString) {
-  // Create a Date object from the given string
-  const date = new Date(dateTimeString);
-
-  // Format the date in the desired format
-  const formattedDate = date.toLocaleDateString("es-ES", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-
-  // Format the time in the desired format
-  const formattedTime = date.toLocaleTimeString("es-ES", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-
-  return formattedDate;
+  // Format date only in Mexico City timezone
+  return formatMexicoCityDate(dateTimeString, { time: false, date: true });
 }
 
 export function formatTime(dateTimeString) {
-  // Create a Date object from the given string
-  const date = new Date(dateTimeString);
-
-  // Format the time in the desired format
-  const formattedTime = date.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-
-  return formattedTime;
+  // Format time only in Mexico City timezone
+  return formatMexicoCityDate(dateTimeString, { time: true, date: false });
 }
 
 export function getTotalFromItems(orderItems) {
   // Use reduce to sum up the 'total' field
   const totalAmount = orderItems?.reduce(
     (acc, orderItem) => acc + orderItem.quantity * orderItem.price,
-    0
+    0,
   );
 
   return totalAmount;
@@ -361,24 +226,24 @@ export function generateRandomPassword(length) {
         (lowercaseChars.length +
           uppercaseChars.length +
           numberChars.length +
-          specialChars.length)
+          specialChars.length),
     );
     const randomChar =
       randomIndex < lowercaseChars.length
         ? lowercaseChars.charAt(randomIndex)
         : randomIndex < lowercaseChars.length + uppercaseChars.length
-        ? uppercaseChars.charAt(randomIndex - lowercaseChars.length)
-        : randomIndex <
-          lowercaseChars.length + uppercaseChars.length + numberChars.length
-        ? numberChars.charAt(
-            randomIndex - lowercaseChars.length - uppercaseChars.length
-          )
-        : specialChars.charAt(
-            randomIndex -
-              lowercaseChars.length -
-              uppercaseChars.length -
-              numberChars.length
-          );
+          ? uppercaseChars.charAt(randomIndex - lowercaseChars.length)
+          : randomIndex <
+              lowercaseChars.length + uppercaseChars.length + numberChars.length
+            ? numberChars.charAt(
+                randomIndex - lowercaseChars.length - uppercaseChars.length,
+              )
+            : specialChars.charAt(
+                randomIndex -
+                  lowercaseChars.length -
+                  uppercaseChars.length -
+                  numberChars.length,
+              );
     password += randomChar;
   }
 
@@ -393,4 +258,70 @@ export function generateRandomPassword(length) {
 
 export function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Format date/time for Mexico City timezone (America/Mexico_City)
+ * This is the centralized utility for all user-facing dates
+ *
+ * @param {Date|string} date - The date to format
+ * @param {Object} options - Format options
+ * @param {boolean} options.time - Include time (default: true)
+ * @param {boolean} options.date - Include date (default: true)
+ * @param {boolean} options.short - Use short format (default: false)
+ * @returns {string} Formatted date string in Mexico City time
+ */
+export function formatMexicoCityDate(date, options = {}) {
+  if (!date) return "";
+
+  const dateObj = typeof date === "string" ? new Date(date) : date;
+  if (isNaN(dateObj.getTime())) return "";
+
+  const timeZone = "America/Mexico_City";
+  const { time = true, date: showDate = true, short = false } = options;
+
+  try {
+    if (showDate && time) {
+      // Full date and time
+      if (short) {
+        return dateObj.toLocaleString("es-MX", {
+          timeZone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+      return dateObj.toLocaleString("es-MX", { timeZone });
+    } else if (showDate) {
+      // Date only
+      if (short) {
+        return dateObj.toLocaleDateString("es-MX", {
+          timeZone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        });
+      }
+      return dateObj.toLocaleDateString("es-MX", {
+        timeZone,
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+    } else if (time) {
+      // Time only
+      return dateObj.toLocaleTimeString("es-MX", {
+        timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+  } catch (error) {
+    console.warn("Error formatting Mexico City date:", error);
+    return dateObj.toString();
+  }
+
+  return "";
 }
