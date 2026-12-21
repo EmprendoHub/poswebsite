@@ -111,17 +111,8 @@ export async function GET(req: Request) {
           return new Date(Date.UTC(y, 0, 1, 0, 0, 0, 0));
         })();
 
-    const start = new Date(
-      Date.UTC(
-        startDay.getUTCFullYear(),
-        startDay.getUTCMonth(),
-        startDay.getUTCDate(),
-        0,
-        0,
-        0,
-        0,
-      ),
-    );
+    const start = new Date(startDay);
+    start.setUTCHours(0, 0, 0, 0);
 
     const endDay = to
       ? parseLocalDay(to)
@@ -140,17 +131,8 @@ export async function GET(req: Request) {
           return new Date(Date.UTC(y, m - 1, day, 23, 59, 59, 999));
         })();
 
-    const end = new Date(
-      Date.UTC(
-        endDay.getUTCFullYear(),
-        endDay.getUTCMonth(),
-        endDay.getUTCDate(),
-        23,
-        59,
-        59,
-        999,
-      ),
-    );
+    const end = new Date(endDay);
+    end.setUTCHours(23, 59, 59, 999);
 
     // For monthly trend: from Jan 1 of current year to selected "hasta" date
     // Use UTC to ensure consistent filtering on production servers
