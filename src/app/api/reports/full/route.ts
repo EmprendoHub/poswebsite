@@ -52,49 +52,48 @@ export async function GET(req: Request) {
     // This ensures consistent filtering regardless of server timezone
     const parseLocalDay = (s: string): Date => {
       const [y, m, d] = s.split("-").map(Number);
-      // Create the date string in ISO format (treating as YYYY-MM-DD)
-      const isoString = `${s}T00:00:00`;
-      // Parse as Mexico City time by creating a date and adjusting for timezone
-      const date = new Date(isoString);
 
-      // Mexico City is UTC-6 (CST) or UTC-5 (CDT depending on daylight savings)
-      // Calculate the offset: when it's midnight in Mexico City (the user's local time),
-      // what is the UTC time?
-      // If it's Dec 21, 2026 00:00:00 in Mexico City (UTC-6),
-      // then in UTC it's Dec 21, 2026 06:00:00
+      // We need to find the UTC time that corresponds to 00:00:00 on this day in Mexico City
+      // Because Mexico City is UTC-6 (or UTC-5 during DST), we need to test which UTC hour
+      // when formatted in Mexico City timezone, gives us the target date at 00:00
 
-      // Get the offset for this specific date in Mexico City timezone
-      const formatter = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Mexico_City",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      });
+      for (let hour = 0; hour < 24; hour++) {
+        const testUTC = new Date(Date.UTC(y, m - 1, d, hour, 0, 0, 0));
 
-      const parts = formatter.formatToParts(date);
-      const partsObj: any = {};
-      parts.forEach((p) => {
-        partsObj[p.type] = p.value;
-      });
+        const formatter = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Mexico_City",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
 
-      // Create a UTC date with the same values (this represents midnight in Mexico City)
-      const utcMidnight = new Date(
-        Date.UTC(
-          parseInt(partsObj.year),
-          parseInt(partsObj.month) - 1,
-          parseInt(partsObj.day),
-          0,
-          0,
-          0,
-          0,
-        ),
+        const parts = formatter.formatToParts(testUTC);
+        const partsObj: any = {};
+        parts.forEach((p) => {
+          partsObj[p.type] = p.value;
+        });
+
+        // Check if this UTC time represents 00:00 (midnight) on the target date in Mexico City
+        const mcYear = parseInt(partsObj.year);
+        const mcMonth = parseInt(partsObj.month);
+        const mcDay = parseInt(partsObj.day);
+        const mcHour = parseInt(partsObj.hour);
+
+        if (mcYear === y && mcMonth === m && mcDay === d && mcHour === 0) {
+          console.log(
+            `✅ [parseLocalDay] Found correct UTC hour for ${s}: hour ${hour} UTC = 00:00 in Mexico City`,
+          );
+          return testUTC;
+        }
+      }
+
+      // Fallback: shouldn't reach here, but default to 6 hours (typical Mexico City offset)
+      console.warn(
+        `⚠️ [parseLocalDay] Could not find correct UTC hour for ${s}, using default UTC+6`,
       );
-
-      return utcMidnight;
+      return new Date(Date.UTC(y, m - 1, d, 6, 0, 0, 0));
     };
 
     const startDay = from
