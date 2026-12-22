@@ -66,6 +66,7 @@ export async function GET(req: Request) {
           month: "2-digit",
           day: "2-digit",
           hour: "2-digit",
+          hour12: false,
           minute: "2-digit",
         });
 
@@ -80,8 +81,21 @@ export async function GET(req: Request) {
         const mcMonth = parseInt(partsObj.month);
         const mcDay = parseInt(partsObj.day);
         const mcHour = parseInt(partsObj.hour);
+        const mcMinute = parseInt(partsObj.minute);
 
-        if (mcYear === y && mcMonth === m && mcDay === d && mcHour === 0) {
+        if (hour === 5 || hour === 6 || hour === 7) {
+          console.log(
+            `[parseLocalDay debug] hour=${hour}: mcYear=${mcYear}, mcMonth=${mcMonth}, mcDay=${mcDay}, mcHour=${mcHour}:${mcMinute}, comparing to y=${y}, m=${m}, d=${d}`,
+          );
+        }
+
+        if (
+          mcYear === y &&
+          mcMonth === m &&
+          mcDay === d &&
+          mcHour === 0 &&
+          mcMinute === 0
+        ) {
           console.log(
             `✅ [parseLocalDay] Found correct UTC hour for ${s}: hour ${hour} UTC = 00:00 in Mexico City`,
           );
@@ -111,8 +125,7 @@ export async function GET(req: Request) {
           return new Date(Date.UTC(y, 0, 1, 0, 0, 0, 0));
         })();
 
-    const start = new Date(startDay);
-    start.setUTCHours(0, 0, 0, 0);
+    const start = startDay; // Already midnight MC time in UTC (e.g., 06:00 UTC)
 
     const endDay = to
       ? parseLocalDay(to)
@@ -131,8 +144,9 @@ export async function GET(req: Request) {
           return new Date(Date.UTC(y, m - 1, day, 23, 59, 59, 999));
         })();
 
-    const end = new Date(endDay);
-    end.setUTCHours(23, 59, 59, 999);
+    // End is 23:59:59.999 on the same day in MC time
+    // Which is: next day's midnight MC time minus 1ms
+    const end = new Date(endDay.getTime() + 24 * 60 * 60 * 1000 - 1);
 
     // For monthly trend: from Jan 1 of current year to selected "hasta" date
     // Use UTC to ensure consistent filtering on production servers
